@@ -1,0 +1,366 @@
+name: fork-sync-build
+
+on:
+  schedule:
+    # Daily check at 04:00 UTC (12:00 CST)
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      force_build:
+        description: 'Force rebuild even if the release for the latest upstream tag already exists'
+        required: false
+        type: boolean
+        default: false
+
+env:
+  UPSTREAM_REPO: https://github.com/appshubcc/Bettbox.git
+  FEATURE_BRANCH: cn-check
+  GRADLE_OPTS: -Dorg.gradle.vfs.watch=false
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  SENTRY_BACKEND: none
+  IPINFO_TOKEN: ${{ secrets.IPINFO_TOKEN || vars.IPINFO_TOKEN }}
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+      upstream_tag: ${{ steps.check.outputs.upstream_tag }}
+      release_tag: ${{ steps.check.outputs.release_tag }}
+    steps:
+      - name: Check latest upstream stable release tag
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE_BUILD: ${{ inputs.force_build }}
+        run: |
+          LATEST_TAG="$(git ls-remote --tags "${UPSTREAM_REPO}" 'refs/tags/v*' \
+            | awk '{print $2}' \
+            | sed 's|^refs/tags/||' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+            | sort -V \
+            | tail -n 1)"
+
+          if [ -z "${LATEST_TAG}" ]; then
+            echo "::error::Failed to resolve latest upstream stable tag"
+            exit 1
+          fi
+
+          # Use "-cn" suffix so our releases do not trigger upstream build.yaml (which watches v*)
+          RELEASE_TAG="${LATEST_TAG}-cn"
+          echo "upstream_tag=${LATEST_TAG}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
+          echo "Latest upstream stable tag: ${LATEST_TAG} (target release: ${RELEASE_TAG})"
+
+          if [ "${FORCE_BUILD}" = "true" ]; then
+            echo "Force build requested"
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
+            echo "Release ${RELEASE_TAG} already exists; skipping build."
+            echo "should_build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "New upstream release detected; triggering build."
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: [sync]
+    if: ${{ needs.sync.outputs.should_build == 'true' }}
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            os: ubuntu-24.04
+            arch: arm64
+          - platform: windows
+            os: windows-2022
+            arch: amd64
+          - platform: macos
+            os: macos-26
+            arch: amd64
+
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.FEATURE_BRANCH }}
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Merge latest upstream release tag
+        shell: bash
+        env:
+          UPSTREAM_TAG: ${{ needs.sync.outputs.upstream_tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "${UPSTREAM_REPO}" 2>/dev/null || git remote set-url upstream "${UPSTREAM_REPO}"
+          git fetch --tags upstream
+          git merge --no-edit "refs/tags/${UPSTREAM_TAG}"
+          git submodule update --init --recursive
+
+      - name: Setup Rust (Windows)
+        if: matrix.platform == 'windows'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Setup Rust (Android ARMv8a)
+        if: matrix.platform == 'android'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Setup Rust (macOS Intel)
+        if: matrix.platform == 'macos'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin
+
+      - name: Enable Git long paths (Windows)
+        if: matrix.platform == 'windows'
+        run: git config --global core.longpaths true
+
+      - name: Setup Keystore (Android, optional)
+        if: matrix.platform == 'android'
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "${KEYSTORE_B64}" ]; then
+            echo "${KEYSTORE_B64}" | base64 --decode > android/app/keystore.jks
+            echo "keyAlias=${KEY_ALIAS}" >> android/local.properties
+            echo "storePassword=${STORE_PASSWORD}" >> android/local.properties
+            echo "keyPassword=${KEY_PASSWORD}" >> android/local.properties
+            echo "Configured release keystore signing."
+          else
+            echo "::notice::KEYSTORE secret is not set; using debug signing fallback per android/app/build.gradle.kts"
+          fi
+
+      - name: Setup Java (Android)
+        if: matrix.platform == 'android'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Setup Maven Mirror (Android)
+        if: matrix.platform == 'android'
+        shell: bash
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/maven-mirror.gradle <<'EOF'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          def redirect = { RepositoryHandler repositories ->
+              repositories.withType(MavenArtifactRepository).configureEach { repo ->
+                  def host = repo.url?.host
+                  if (host == 'repo.maven.apache.org' || host == 'repo1.maven.org') {
+                      repo.url = mirror
+                  }
+              }
+          }
+          beforeSettings { settings ->
+              redirect(settings.pluginManagement.repositories)
+              redirect(settings.dependencyResolutionManagement.repositories)
+          }
+          beforeProject { project ->
+              redirect(project.buildscript.repositories)
+              redirect(project.repositories)
+          }
+          EOF
+
+      - name: Setup Android NDK
+        if: matrix.platform == 'android'
+        shell: bash
+        run: |
+          NDK_VERSION="28.2.13676358"
+          yes | "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${NDK_VERSION}" >/dev/null 2>&1 || true
+          echo "ANDROID_NDK=${ANDROID_SDK_ROOT}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Setup Golang
+        uses: actions/setup-go@v6
+        with:
+          go-download-base-url: 'https://github.com/MetaCubeX/go/releases/download/build'
+          go-version: '1.26'
+          cache-dependency-path: core/go.sum
+
+      - name: Select Xcode (macOS)
+        if: matrix.platform == 'macos'
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+
+      - name: Ensure unzip (Windows)
+        if: matrix.platform == 'windows'
+        shell: bash
+        run: command -v unzip || choco install unzip -y --no-progress
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+          cache-key: flutter-${{ matrix.platform }}-${{ matrix.arch }}-${{ hashFiles('**/pubspec.lock') }}
+          flutter-version-file: '.fvmrc'
+
+      - name: Clear Pub Cache Credentials
+        shell: bash
+        run: rm -f ~/.pub-cache/credentials.json 2>/dev/null || true
+
+      - name: Clean Gradle (Android)
+        if: matrix.platform == 'android'
+        run: |
+          cd android
+          flutter clean
+
+      - name: Disable Swift Package Manager (macOS)
+        if: matrix.platform == 'macos'
+        run: flutter config --no-enable-swift-package-manager
+
+      - name: Install Dependencies & Run Codegen
+        shell: bash
+        run: |
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+
+      - name: Run Media Unlock Unit Tests
+        if: matrix.platform == 'android'
+        shell: bash
+        run: flutter test test/common/media_unlock_test.dart
+
+      - name: Build Bettbox (Android ARMv8a & macOS Intel)
+        if: matrix.platform != 'windows'
+        shell: bash
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          dart setup.dart ${{ matrix.platform }} --arch ${{ matrix.arch }} --env stable
+
+      - name: Build Core (Windows)
+        if: matrix.platform == 'windows'
+        shell: bash
+        run: |
+          dart setup.dart windows --arch amd64 --out core-only
+
+      - name: Build HelperService (Windows)
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          $coreHash = (Get-FileHash libclash/windows/BettboxCore.exe -Algorithm SHA256).Hash.ToLower()
+          Write-Host "Core SHA256 (TOKEN for Helper): $coreHash"
+          dart setup.dart windows --arch amd64 --out helper --core-hash $coreHash
+
+      - name: Build Bettbox (Windows)
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          $coreHash = (Get-FileHash libclash/windows/BettboxCore.exe -Algorithm SHA256).Hash.ToLower()
+          $flutterArgs = @(
+            "build", "windows", "--release",
+            "--dart-define=CORE_SHA256=$coreHash",
+            "--dart-define=APP_ENV=stable",
+            "--dart-define=APP_ASSET_SUFFIX=windows-amd64-setup.exe"
+          )
+          if ($env:SENTRY_DSN) {
+            $flutterArgs += "--dart-define=SENTRY_DSN=$env:SENTRY_DSN"
+          }
+          if ($env:IPINFO_TOKEN) {
+            $flutterArgs += "--dart-define=IPINFO_TOKEN=$env:IPINFO_TOKEN"
+          }
+          flutter @flutterArgs
+
+      - name: Package Windows Application
+        if: matrix.platform == 'windows'
+        shell: bash
+        run: |
+          dart windows/packaging/exe/package_windows.dart --arch amd64 --env stable
+
+      - name: Upload Artifacts (Android & macOS)
+        if: matrix.platform != 'windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Bettbox-${{ matrix.platform }}-${{ matrix.arch }}
+          path: ./dist/*
+          archive: false
+          overwrite: true
+
+      - name: Upload Windows Installer Artifact
+        if: matrix.platform == 'windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Bettbox-windows-amd64-installer
+          path: ./dist/*.exe
+          archive: false
+          overwrite: true
+
+      - name: Upload Windows Portable Artifact
+        if: matrix.platform == 'windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Bettbox-windows-amd64-portable
+          path: ./dist/*.zip
+          archive: false
+          overwrite: true
+
+  release:
+    needs: [sync, build]
+    if: ${{ needs.sync.outputs.should_build == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: ./dist/
+          pattern: Bettbox-*
+          merge-multiple: true
+          skip-decompress: true
+
+      - name: Generate checksums
+        run: |
+          cd dist
+          find . -maxdepth 1 -type f -name 'Bettbox-*' -printf '%f\n' | sort | xargs -d '\n' sha256sum > sha256sums.txt
+
+      - name: Generate release notes
+        env:
+          UPSTREAM_TAG: ${{ needs.sync.outputs.upstream_tag }}
+          RELEASE_TAG: ${{ needs.sync.outputs.release_tag }}
+        run: |
+          cat > release.md <<EOF
+          ## Custom Fork Build (${RELEASE_TAG})
+
+          Synced with upstream [appshubcc/Bettbox ${UPSTREAM_TAG}](https://github.com/appshubcc/Bettbox/releases/tag/${UPSTREAM_TAG}) + \`${FEATURE_BRANCH}\` branch.
+
+          ### Changes
+          - Fixed \`checkYouTube()\` so \`INNERTUBE_CONTEXT_GL: "CN"\` is detected as blocked instead of breaking early
+          - Added \`Google\` region check (\`https://policies.google.com/terms?hl=en\`) to detect Google main-site CN geolocation
+          - Displayed \`CN\` status directly on dashboard media unlock cards for non-China platforms
+
+          ### Targets
+          - Android ARMv8a (\`arm64-v8a\`)
+          - Windows x64 (\`amd64\`, installer & portable)
+          - macOS Intel (\`amd64\`)
+          EOF
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v3.0.0
+        with:
+          tag_name: ${{ needs.sync.outputs.release_tag }}
+          name: Bettbox ${{ needs.sync.outputs.release_tag }}
+          files: ./dist/*
+          body_path: ./release.md
+          prerelease: false
