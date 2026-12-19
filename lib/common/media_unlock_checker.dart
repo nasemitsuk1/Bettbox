@@ -286,6 +286,7 @@ class MediaUnlockChecker {
           unsupportedRegions: _claudeUnsupportedRegions,
         ),
         MediaPlatform.gemini => checkGemini(),
+        MediaPlatform.google => checkGoogle(),
         MediaPlatform.grok => _checkCloudflareTrace(
           MediaPlatform.grok,
           'api.x.ai',

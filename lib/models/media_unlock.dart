@@ -32,6 +32,7 @@ enum MediaPlatform {
   openai,
   claude,
   gemini,
+  google,
   grok,
   openrouter,
   opencode,
@@ -96,6 +97,7 @@ extension MediaPlatformExt on MediaPlatform {
     MediaPlatform.openai ||
     MediaPlatform.claude ||
     MediaPlatform.gemini ||
+    MediaPlatform.google ||
     MediaPlatform.grok ||
     MediaPlatform.openrouter ||
     MediaPlatform.opencode ||
@@ -152,6 +154,7 @@ extension MediaPlatformExt on MediaPlatform {
     MediaPlatform.openai => 'ChatGPT',
     MediaPlatform.claude => 'Claude',
     MediaPlatform.gemini => 'Gemini',
+    MediaPlatform.google => 'Google',
     MediaPlatform.grok => 'Grok',
     MediaPlatform.openrouter => 'OpenRouter',
     MediaPlatform.opencode => 'OpenCode',
@@ -208,6 +211,7 @@ extension MediaPlatformExt on MediaPlatform {
     MediaPlatform.openai => 'OpenAI.svg',
     MediaPlatform.claude => 'Claude.svg',
     MediaPlatform.gemini => 'Gemini.svg',
+    MediaPlatform.google => 'Google.svg',
     MediaPlatform.grok => 'Grok.svg',
     MediaPlatform.openrouter => 'OpenRouter.svg',
     MediaPlatform.opencode => 'Opencode.svg',
@@ -290,6 +294,7 @@ extension MediaPlatformExt on MediaPlatform {
     MediaPlatform.okx => const Size(19, 19),
     MediaPlatform.netflix ||
     MediaPlatform.gemini ||
+    MediaPlatform.google ||
     MediaPlatform.cloudflare ||
     MediaPlatform.mytvsuper ||
     MediaPlatform.viutv ||

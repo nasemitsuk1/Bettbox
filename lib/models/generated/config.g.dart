@@ -263,6 +263,7 @@ const _$MediaPlatformEnumMap = {
   MediaPlatform.openai: 'openai',
   MediaPlatform.claude: 'claude',
   MediaPlatform.gemini: 'gemini',
+  MediaPlatform.google: 'google',
   MediaPlatform.grok: 'grok',
   MediaPlatform.openrouter: 'openrouter',
   MediaPlatform.opencode: 'opencode',

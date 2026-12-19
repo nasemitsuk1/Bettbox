@@ -133,7 +133,7 @@ extension MediaUnlockCheckerStreaming on MediaUnlockChecker {
             chunks.addAll(chunk);
             if (chunks.length >= 150 * 1024) break;
             final currentStr = utf8.decode(chunks, allowMalformed: true);
-            if (currentStr.contains('"INNERTUBE_CONTEXT_GL"') ||
+            if (RegExp(r'"INNERTUBE_CONTEXT_GL"\s*:\s*"CN"').hasMatch(currentStr) ||
                 currentStr.contains('Premium is not available') ||
                 currentStr.contains('unavailable in your country')) {
               break;
@@ -157,7 +157,9 @@ extension MediaUnlockCheckerStreaming on MediaUnlockChecker {
             ccMatch?.group(1) ??
             reqDomainMatch?.group(1)?.toUpperCase();
 
-        if (body.contains('Premium is not available in your country') ||
+        if (region == 'CN') {
+          status = MediaUnlockStatus.blocked;
+        } else if (body.contains('Premium is not available in your country') ||
             body.contains('unavailable in your country')) {
           status = MediaUnlockStatus.flagged;
         } else {

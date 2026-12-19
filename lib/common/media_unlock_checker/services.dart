@@ -318,6 +318,94 @@ extension MediaUnlockCheckerServices on MediaUnlockChecker {
     }
   }
 
+  static const Map<String, String> _googleCountryFallbackMap = {
+    'UNITEDSTATES': 'US',
+    'UNITEDKINGDOM': 'GB',
+    'SOUTHKOREA': 'KR',
+    'UNITEDARABEMIRATES': 'AE',
+    'CZECHIA': 'CZ',
+    'MAINLANDCHINA': 'CN',
+    'CHINAMAINLAND': 'CN',
+    'HONGKONGSAR': 'HK',
+    'MACAUSAR': 'MO',
+    'CHINESETAIPEI': 'TW',
+    'NEWZEALAND': 'NZ',
+    'SOUTHAFRICA': 'ZA',
+    'SAUDIARABIA': 'SA',
+    'VIETNAM': 'VN',
+    'TURKIYE': 'TR',
+    'TÜRKIYE': 'TR',
+    'RUSSIANFEDERATION': 'RU',
+  };
+
+  Future<MediaUnlockResult> checkGoogle() async {
+    final sw = Stopwatch()..start();
+    final dio = _createDio(followRedirects: true);
+    try {
+      final res = await dio.get<String>(
+        'https://policies.google.com/terms?hl=en',
+        options: Options(
+          receiveTimeout: const Duration(seconds: 6),
+          sendTimeout: const Duration(seconds: 6),
+          headers: {
+            'Accept-Language': 'en-US,en;q=0.9',
+          },
+        ),
+      );
+      final realUrl = res.realUri.toString();
+      if (realUrl.contains('sorry.google.com')) {
+        return MediaUnlockResult(
+          platform: MediaPlatform.google,
+          status: MediaUnlockStatus.blocked,
+          latency: sw.elapsedMilliseconds,
+        );
+      }
+
+      final body = res.data ?? '';
+      final countryMatch = RegExp(
+        r'Country version:</a>\s*([^<]+)',
+        caseSensitive: false,
+      ).firstMatch(body);
+      final rawCountry = countryMatch?.group(1)?.trim();
+      String? region;
+      if (rawCountry != null && rawCountry.isNotEmpty) {
+        final compact = rawCountry.replaceAll(RegExp(r'\s+'), '').toUpperCase();
+        final normalized = utils.normalizeRegion(compact);
+        if (normalized.length == 2 && RegExp(r'^[A-Z]{2}$').hasMatch(normalized)) {
+          region = normalized;
+        } else {
+          region = _googleCountryFallbackMap[compact] ?? rawCountry;
+        }
+      }
+
+      final MediaUnlockStatus status;
+      if (res.statusCode != 200) {
+        status = MediaUnlockStatus.blocked;
+      } else if (region == 'CN') {
+        status = MediaUnlockStatus.blocked;
+      } else if (region != null) {
+        status = MediaUnlockStatus.unlocked;
+      } else {
+        status = MediaUnlockStatus.failed;
+      }
+
+      return MediaUnlockResult(
+        platform: MediaPlatform.google,
+        status: status,
+        region: region,
+        latency: sw.elapsedMilliseconds,
+      );
+    } catch (_) {
+      return MediaUnlockResult(
+        platform: MediaPlatform.google,
+        status: MediaUnlockStatus.failed,
+        latency: sw.elapsedMilliseconds,
+      );
+    } finally {
+      dio.close(force: true);
+    }
+  }
+
   Future<MediaUnlockResult> checkApple() async {
     final sw = Stopwatch()..start();
     final dio = _createDio(followRedirects: true);

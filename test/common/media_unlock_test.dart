@@ -9,7 +9,7 @@ void main() {
 
   group('MediaPlatform & Region Tests', () {
     test('MediaPlatform enum count and extensions', () {
-      expect(MediaPlatform.values.length, 53);
+      expect(MediaPlatform.values.length, 54);
       expect(MediaCategory.values.length, 7);
 
       for (final p in MediaPlatform.values) {
@@ -34,6 +34,8 @@ void main() {
       expect(MediaPlatform.cloudflare.category, MediaCategory.ai);
       expect(MediaPlatform.perplexity.defaultName, 'Perplexity');
       expect(MediaPlatform.perplexity.category, MediaCategory.ai);
+      expect(MediaPlatform.google.defaultName, 'Google');
+      expect(MediaPlatform.google.category, MediaCategory.ai);
 
       expect(MediaPlatform.tencent.defaultName, 'Tencent');
       expect(MediaPlatform.tencent.category, MediaCategory.china);

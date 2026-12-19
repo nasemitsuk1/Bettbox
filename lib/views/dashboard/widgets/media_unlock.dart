@@ -162,6 +162,9 @@ class _MediaUnlockState extends ConsumerState<MediaUnlock> {
     } else if (status == MediaUnlockStatus.limited &&
         platform.category == MediaCategory.streaming) {
       statusDisplay = appLocalizations.limitedUnlock;
+    } else if (result?.region?.toUpperCase() == 'CN' &&
+        platform.category != MediaCategory.china) {
+      statusDisplay = 'CN';
     } else if (latency != null) {
       statusDisplay = '${latency}ms';
     } else {
