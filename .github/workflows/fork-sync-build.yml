@@ -84,9 +84,6 @@ jobs:
           - platform: windows
             os: windows-2022
             arch: amd64
-          - platform: macos
-            os: macos-26
-            arch: amd64
 
     steps:
       - name: Checkout feature branch
@@ -119,12 +116,6 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
-
-      - name: Setup Rust (macOS Intel)
-        if: matrix.platform == 'macos'
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-apple-darwin
 
       - name: Enable Git long paths (Windows)
         if: matrix.platform == 'windows'
@@ -197,10 +188,6 @@ jobs:
           go-version: '1.26'
           cache-dependency-path: core/go.sum
 
-      - name: Select Xcode (macOS)
-        if: matrix.platform == 'macos'
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
-
       - name: Ensure unzip (Windows)
         if: matrix.platform == 'windows'
         shell: bash
@@ -224,10 +211,6 @@ jobs:
           cd android
           flutter clean
 
-      - name: Disable Swift Package Manager (macOS)
-        if: matrix.platform == 'macos'
-        run: flutter config --no-enable-swift-package-manager
-
       - name: Install Dependencies & Run Codegen
         shell: bash
         run: |
@@ -239,7 +222,7 @@ jobs:
         shell: bash
         run: flutter test test/common/media_unlock_test.dart
 
-      - name: Build Bettbox (Android ARMv8a & macOS Intel)
+      - name: Build Bettbox (Android ARMv8a)
         if: matrix.platform != 'windows'
         shell: bash
         env:
@@ -286,9 +269,9 @@ jobs:
         if: matrix.platform == 'windows'
         shell: bash
         run: |
-          dart windows/packaging/exe/package_windows.dart --arch amd64 --env stable
+          dart windows/packaging/exe/package_windows.dart --arch amd64 --env stable --no-portable
 
-      - name: Upload Artifacts (Android & macOS)
+      - name: Upload Artifact (Android)
         if: matrix.platform != 'windows'
         uses: actions/upload-artifact@v7
         with:
@@ -303,15 +286,6 @@ jobs:
         with:
           name: Bettbox-windows-amd64-installer
           path: ./dist/*.exe
-          archive: false
-          overwrite: true
-
-      - name: Upload Windows Portable Artifact
-        if: matrix.platform == 'windows'
-        uses: actions/upload-artifact@v7
-        with:
-          name: Bettbox-windows-amd64-portable
-          path: ./dist/*.zip
           archive: false
           overwrite: true
 
@@ -352,8 +326,7 @@ jobs:
 
           ### Targets
           - Android ARMv8a (\`arm64-v8a\`)
-          - Windows x64 (\`amd64\`, installer & portable)
-          - macOS Intel (\`amd64\`)
+          - Windows x64 (\`amd64\`, installer)
           EOF
 
       - name: Publish Release
