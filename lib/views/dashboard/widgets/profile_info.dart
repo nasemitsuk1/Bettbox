@@ -126,15 +126,17 @@ class ProfileInfo extends ConsumerWidget {
   Widget _buildExpireText(
     BuildContext context,
     Profile profile,
-    ProfileUsage? usage,
-  ) {
+    ProfileUsage? usage, {
+    TextStyle? style,
+  }) {
     final text = profile.usageExpireText(usage);
     if (text == null) return const SizedBox.shrink();
+    final baseStyle = style ?? context.textTheme.labelSmall;
     return Text(
       text,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: context.textTheme.labelSmall?.copyWith(
+      style: baseStyle?.copyWith(
         color: usage?.isExpired == true
             ? context.colorScheme.error
             : context.colorScheme.onSurfaceVariant,
@@ -157,6 +159,11 @@ class ProfileInfo extends ConsumerWidget {
     final usage = ProfileUsage.of(profile);
     final expireText = profile.usageExpireText(usage);
     final colorScheme = context.colorScheme;
+    final topRowStyle = context.textTheme.labelMedium?.copyWith(
+      color: colorScheme.onSurfaceVariant,
+      height: 1.2,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     return SizedBox(
       height: getWidgetHeight(context, 1),
       child: CommonCard(
@@ -167,22 +174,21 @@ class ProfileInfo extends ConsumerWidget {
             children: [
               LayoutBuilder(
                 builder: (_, constraints) => Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    AppIcon(
-                      Icons.description_outlined,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 8),
                     Expanded(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: _buildName(
-                          context,
-                          profile,
-                          context.textTheme.titleSmall?.copyWith(
+                      child: Row(
+                        children: [
+                          AppIcon(
+                            Icons.description_outlined,
+                            size: 18,
                             color: colorScheme.onSurfaceVariant,
                           ),
-                        ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: _buildName(context, profile, topRowStyle),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -190,16 +196,25 @@ class ProfileInfo extends ConsumerWidget {
                       constraints: BoxConstraints(
                         maxWidth: constraints.maxWidth * 0.45,
                       ),
-                      child: _RemainingTraffic(usage: usage),
+                      child: _RemainingTraffic(
+                        profile: profile,
+                        style: topRowStyle,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           if (expireText != null)
                             Flexible(
-                              child: _buildExpireText(context, profile, usage),
+                              child: _buildExpireText(
+                                context,
+                                profile,
+                                usage,
+                                style: topRowStyle,
+                              ),
                             ),
                           if (expireText != null && profile.canRefresh)
                             const SizedBox(width: 4),
@@ -459,6 +474,7 @@ class _ProfileName extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Flexible(
           child: EmojiText(
@@ -468,10 +484,10 @@ class _ProfileName extends StatelessWidget {
             style: style,
           ),
         ),
-        const SizedBox(width: 5),
+        const SizedBox(width: 4),
         AppIcon(
           Icons.expand_more,
-          size: 18,
+          size: 16,
           color: context.colorScheme.onSurfaceVariant,
         ),
       ],
@@ -521,6 +537,21 @@ class _RefreshButton extends ConsumerWidget {
   }
 }
 
+List<SubscriptionInfo> _remainingSubscriptions(Profile profile) {
+  final result = <SubscriptionInfo>[];
+  final seen = <SubscriptionInfo>{};
+  final main = profile.subscriptionInfo;
+  if (main != null && main.hasUsage && seen.add(main)) {
+    result.add(main);
+  }
+  for (final info in profile.providerSubscriptions.values) {
+    if (info.hasUsage && seen.add(info)) {
+      result.add(info);
+    }
+  }
+  return result;
+}
+
 String _formatRemaining(SubscriptionInfo info) {
   if (info.total <= 0) return '∞';
   final remaining = math.max(info.total - (info.upload + info.download), 0);
@@ -528,19 +559,15 @@ String _formatRemaining(SubscriptionInfo info) {
 }
 
 class _RemainingTraffic extends StatelessWidget {
-  final ProfileUsage? usage;
+  final Profile profile;
+  final TextStyle? style;
 
-  const _RemainingTraffic({required this.usage});
+  const _RemainingTraffic({required this.profile, required this.style});
 
   @override
   Widget build(BuildContext context) {
-    final usage = this.usage;
-    final colorScheme = context.colorScheme;
-    final style = context.textTheme.labelMedium?.copyWith(
-      color: usage == null ? colorScheme.onSurfaceVariant : null,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    if (usage == null) {
+    final items = _remainingSubscriptions(profile).take(2).toList();
+    if (items.isEmpty) {
       return Text(
         appLocalizations.noUsageData,
         maxLines: 1,
@@ -548,10 +575,9 @@ class _RemainingTraffic extends StatelessWidget {
         style: style,
       );
     }
-    final items = usage.items.take(2).toList();
     if (items.length < 2) {
       return Text(
-        _formatRemaining(items.first.value),
+        _formatRemaining(items.first),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: style,
@@ -559,10 +585,11 @@ class _RemainingTraffic extends StatelessWidget {
     }
     return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Flexible(
           child: Text(
-            _formatRemaining(items[0].value),
+            _formatRemaining(items[0]),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: style,
@@ -572,11 +599,11 @@ class _RemainingTraffic extends StatelessWidget {
           width: 1,
           height: 12,
           margin: const EdgeInsets.symmetric(horizontal: 8),
-          color: colorScheme.outlineVariant,
+          color: context.colorScheme.outlineVariant,
         ),
         Flexible(
           child: Text(
-            _formatRemaining(items[1].value),
+            _formatRemaining(items[1]),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: style,
