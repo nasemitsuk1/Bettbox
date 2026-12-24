@@ -155,92 +155,65 @@ class ProfileInfo extends ConsumerWidget {
 
   Widget _buildWide(BuildContext context, Profile profile) {
     final usage = ProfileUsage.of(profile);
-    final segments = usage?.segments ?? _emptySegments;
     final expireText = profile.usageExpireText(usage);
     final colorScheme = context.colorScheme;
     return SizedBox(
       height: getWidgetHeight(context, 1),
       child: CommonCard(
         padding: EdgeInsets.zero,
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(16.ap, 11.ap, 10.ap, 0),
-              child: Row(
-                children: [
-                  AppIcon(
-                    Icons.description_outlined,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: _buildName(
-                        context,
-                        profile,
-                        context.textTheme.titleSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16.ap, 10.ap, 10.ap, 10.ap),
+          child: Column(
+            children: [
+              LayoutBuilder(
+                builder: (_, constraints) => Row(
+                  children: [
+                    AppIcon(
+                      Icons.description_outlined,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: _buildName(
+                          context,
+                          profile,
+                          context.textTheme.titleSmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (expireText != null)
+                    const SizedBox(width: 8),
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 140),
-                      child: _buildExpireText(context, profile, usage),
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.maxWidth * 0.45,
+                      ),
+                      child: _RemainingTraffic(usage: usage),
                     ),
-                  if (expireText != null && profile.canRefresh)
-                    const SizedBox(width: 4),
-                  ..._buildActions(profile),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(16.ap, 4.ap, 10.ap, 10.ap),
-                child: LayoutBuilder(
-                  builder: (_, constraints) => Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              usage?.usageText ?? appLocalizations.noUsageData,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.textTheme.labelMedium?.copyWith(
-                                color: usage == null
-                                    ? colorScheme.onSurfaceVariant
-                                    : null,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          if (expireText != null)
+                            Flexible(
+                              child: _buildExpireText(context, profile, usage),
                             ),
-                            if (segments.isNotEmpty) ...[
-                              const SizedBox(height: 6),
-                              _SegmentBar(segments: segments, height: 4),
-                            ],
-                          ],
-                        ),
+                          if (expireText != null && profile.canRefresh)
+                            const SizedBox(width: 4),
+                          ..._buildActions(profile),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: constraints.maxWidth / 2,
-                        ),
-                        child: const _CurrentNode(style: _NodeStyle.pill),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+              const Spacer(),
+              const _CurrentNodes(),
+            ],
+          ),
         ),
       ),
     );
@@ -548,7 +521,116 @@ class _RefreshButton extends ConsumerWidget {
   }
 }
 
-enum _NodeStyle { pill, grouped, plain }
+String _formatRemaining(SubscriptionInfo info) {
+  if (info.total <= 0) return '∞';
+  final remaining = math.max(info.total - (info.upload + info.download), 0);
+  return TrafficValue(value: remaining).show;
+}
+
+class _RemainingTraffic extends StatelessWidget {
+  final ProfileUsage? usage;
+
+  const _RemainingTraffic({required this.usage});
+
+  @override
+  Widget build(BuildContext context) {
+    final usage = this.usage;
+    final colorScheme = context.colorScheme;
+    final style = context.textTheme.labelMedium?.copyWith(
+      color: usage == null ? colorScheme.onSurfaceVariant : null,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    if (usage == null) {
+      return Text(
+        appLocalizations.noUsageData,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      );
+    }
+    final items = usage.items.take(2).toList();
+    if (items.length < 2) {
+      return Text(
+        _formatRemaining(items.first.value),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      );
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(
+            _formatRemaining(items[0].value),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+        Container(
+          width: 1,
+          height: 12,
+          margin: const EdgeInsets.symmetric(horizontal: 8),
+          color: colorScheme.outlineVariant,
+        ),
+        Flexible(
+          child: Text(
+            _formatRemaining(items[1].value),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+enum _NodeStyle { widePill, grouped, plain }
+
+class _CurrentNodes extends ConsumerWidget {
+  const _CurrentNodes();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDirect = ref.watch(
+      patchClashConfigProvider.select((state) => state.mode == Mode.direct),
+    );
+    if (isDirect) {
+      return SizedBox(
+        width: double.infinity,
+        child: _NodeLabel(
+          style: _NodeStyle.widePill,
+          nodeName: appLocalizations.direct,
+        ),
+      );
+    }
+    final (first, second) = ref.watch(
+      visibleGroupsStateProvider.select((state) {
+        final groups = state.value;
+        return (
+          groups.isNotEmpty ? groups[0].name : null,
+          groups.length > 1 ? groups[1].name : null,
+        );
+      }),
+    );
+    if (first == null) return const SizedBox.shrink();
+    return Row(
+      children: [
+        Expanded(
+          child: _GroupNode(style: _NodeStyle.widePill, groupName: first),
+        ),
+        if (second != null) ...[
+          const SizedBox(width: 8),
+          Expanded(
+            child: _GroupNode(style: _NodeStyle.widePill, groupName: second),
+          ),
+        ],
+      ],
+    );
+  }
+}
 
 class _CurrentNode extends ConsumerWidget {
   final _NodeStyle style;
@@ -609,9 +691,7 @@ class _NodeLabel extends StatelessWidget {
     final delay = this.delay;
     final isPlain = style == _NodeStyle.plain;
     final row = Row(
-      mainAxisSize: style == _NodeStyle.pill
-          ? MainAxisSize.min
-          : MainAxisSize.max,
+      mainAxisSize: MainAxisSize.max,
       children: [
         if (style == _NodeStyle.grouped) ...[
           Text(
@@ -627,7 +707,7 @@ class _NodeLabel extends StatelessWidget {
           ),
         ],
         Flexible(
-          fit: isPlain ? FlexFit.tight : FlexFit.loose,
+          fit: style == _NodeStyle.grouped ? FlexFit.loose : FlexFit.tight,
           child: EmojiText(
             nodeName,
             maxLines: 1,
