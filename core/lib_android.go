@@ -320,6 +320,17 @@ func getTrafficPair(up *C.longlong, down *C.longlong) {
 	}
 }
 
+//export getFcmStart
+func getFcmStart() C.longlong {
+	defer func() {
+		_ = recover()
+	}()
+	if !isInit {
+		return 0
+	}
+	return C.longlong(getFcmStartMillis())
+}
+
 //export stopTun
 func stopTun() {
 	defer func() {

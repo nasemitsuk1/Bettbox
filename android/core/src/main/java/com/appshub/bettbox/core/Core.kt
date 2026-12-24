@@ -10,6 +10,7 @@ object Core {
     private external fun setScreenState(on: Int)
     private external fun networkChanged()
     private external fun fillTraffic(out: LongArray): Boolean
+    private external fun getFcmStart(): Long
     private external fun purgeMemory(all: Boolean)
     private external fun quickStart(initParams: String, setupParams: String, stateParams: String): String
     private external fun getAndroidVpnOptions(): String
@@ -67,6 +68,8 @@ object Core {
     }
 
     fun readTraffic(out: LongArray): Boolean = runCatching { fillTraffic(out) }.getOrDefault(false)
+
+    fun readFcmStart(): Long = runCatching { getFcmStart() }.getOrDefault(0L)
 
     fun startCore(initParams: String, setupParams: String, stateParams: String): String =
         runCatching { quickStart(initParams, setupParams, stateParams) }

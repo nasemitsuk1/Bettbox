@@ -109,6 +109,25 @@ func isFcmConnection(metadata *constant.Metadata) bool {
 	return false
 }
 
+func getFcmStartMillis() int64 {
+	var fcmStart time.Time
+	statistic.DefaultManager.Range(func(c statistic.Tracker) bool {
+		info := c.Info()
+		if info == nil || info.Metadata == nil {
+			return true
+		}
+		if isFcmConnection(info.Metadata) &&
+			(fcmStart.IsZero() || info.Start.Before(fcmStart)) {
+			fcmStart = info.Start
+		}
+		return true
+	})
+	if fcmStart.IsZero() {
+		return 0
+	}
+	return fcmStart.UnixMilli()
+}
+
 func summarizeConnections() connectionsSummary {
 	var summary connectionsSummary
 	var fcmStart time.Time

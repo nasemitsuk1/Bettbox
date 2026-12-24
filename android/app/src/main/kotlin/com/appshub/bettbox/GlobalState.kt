@@ -38,7 +38,9 @@ object GlobalState {
     const val NOTIFICATION_CHANNEL = "Bettbox"
     const val NOTIFICATION_CHANNEL_HIGH = "Bettbox_High"
     const val NOTIFICATION_CHANNEL_SUSPENDED = "Bettbox_Suspended"
+    const val NOTIFICATION_CHANNEL_FCM_ALERT = "Bettbox_FCM_Alert"
     const val NOTIFICATION_ID = 1
+    const val NOTIFICATION_ID_FCM_ALERT = 2
 
     private const val TOGGLE_DEBOUNCE_MS = 1000L
     private const val PENDING_TIMEOUT_MS = 5000L

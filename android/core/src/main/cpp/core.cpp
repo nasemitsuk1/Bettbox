@@ -108,6 +108,12 @@ Java_com_appshub_bettbox_core_Core_fillTraffic(JNIEnv *env, jobject, jlongArray 
 }
 
 extern "C"
+JNIEXPORT jlong JNICALL
+Java_com_appshub_bettbox_core_Core_getFcmStart(JNIEnv *, jobject) {
+    return static_cast<jlong>(getFcmStart());
+}
+
+extern "C"
 JNIEXPORT jstring JNICALL
 Java_com_appshub_bettbox_core_Core_quickStart(JNIEnv *env, jobject, jstring init_params,
                                                jstring setup_params, jstring state_params) {

@@ -30,6 +30,7 @@ import com.appshub.bettbox.extensions.resolveDns
 import com.appshub.bettbox.extensions.trafficSpeedInfo
 import com.appshub.bettbox.models.StartForegroundParams
 import com.appshub.bettbox.models.VpnOptions
+import com.appshub.bettbox.modules.FcmDisconnectMonitor
 import com.appshub.bettbox.modules.SmartAutoStop
 import com.appshub.bettbox.modules.SuspendModule
 import com.appshub.bettbox.services.BaseServiceInterface
@@ -439,6 +440,7 @@ data object VpnPlugin {
     fun notifyScreenStateChanged(isOn: Boolean) {
         Core.screenStateChanged(isOn)
         ServicePlugin.notifyScreenStateChanged(isOn)
+        FcmDisconnectMonitor.onScreenStateChanged(isOn)
     }
 
     fun updateSpeedTicker(isScreenOn: Boolean) {
@@ -577,6 +579,7 @@ data object VpnPlugin {
         defaultNetworkChangedAt = SystemClock.elapsedRealtime()
         ServicePlugin.notifyNetworkChanged()
         SmartAutoStop.check(defaultChanged = true)
+        FcmDisconnectMonitor.onNetworkChanged()
     }
 
     fun handleQuickResponse() {
@@ -893,6 +896,7 @@ data object VpnPlugin {
         onUpdateNetwork()
         if (started) {
             syncUnderlyingNetworks()
+            FcmDisconnectMonitor.start()
             ServicePlugin.notifyRunStateChanged(RunState.START)
         }
         return started
@@ -971,6 +975,7 @@ data object VpnPlugin {
         }
 
         stopSpeedTicker()
+        FcmDisconnectMonitor.stop()
         cancelOfflineUnderlyingCheck()
         suspendModule?.uninstall()
         suspendModule = null
@@ -1024,6 +1029,7 @@ data object VpnPlugin {
             GlobalState.isSmartStopped = true
         }
         stopSpeedTicker()
+        FcmDisconnectMonitor.stop()
         cancelOfflineUnderlyingCheck()
         suspendModule?.uninstall()
         suspendModule = null
