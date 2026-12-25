@@ -715,7 +715,7 @@ class _FontSettingsSheetState extends ConsumerState<_FontSettingsSheet> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ListItem.radio<_FontChoice>(
+                      ListItem.radio(
                         title: Text(appLocalizations.fontSystemDefault),
                         subtitle: Text(appLocalizations.fontSystemDefaultDesc),
                         delegate: RadioDelegate<_FontChoice>(
@@ -731,7 +731,7 @@ class _FontSettingsSheetState extends ConsumerState<_FontSettingsSheet> {
                         indent: 42,
                         endIndent: 16,
                       ),
-                      ListItem.radio<_FontChoice>(
+                      ListItem.radio(
                         title: Text(appLocalizations.fontHarmony),
                         subtitle: Text(appLocalizations.harmonyFontDesc),
                         delegate: RadioDelegate<_FontChoice>(
@@ -747,7 +747,7 @@ class _FontSettingsSheetState extends ConsumerState<_FontSettingsSheet> {
                         indent: 42,
                         endIndent: 16,
                       ),
-                      ListItem.radio<_FontChoice>(
+                      ListItem.radio(
                         title: Text(appLocalizations.customFont),
                         subtitle: Text(
                           customSubtitle,
