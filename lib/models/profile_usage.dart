@@ -106,4 +106,15 @@ extension ProfileUsageExt on Profile {
   String? usageExpireText(ProfileUsage? usage) =>
       usage?.expireText ??
       (type == ProfileType.file ? appLocalizations.localFile : null);
+
+  String? usageExpireDaysText(ProfileUsage? usage) {
+    if (usage != null) {
+      if (usage.isExpired) return appLocalizations.expired;
+      final daysLeft = usage.daysLeft;
+      if (daysLeft != null) {
+        return '$daysLeft ${appLocalizations.days(daysLeft)}';
+      }
+    }
+    return usageExpireText(usage);
+  }
 }

@@ -128,12 +128,13 @@ class ProfileInfo extends ConsumerWidget {
     Profile profile,
     ProfileUsage? usage, {
     TextStyle? style,
+    String? text,
   }) {
-    final text = profile.usageExpireText(usage);
-    if (text == null) return const SizedBox.shrink();
+    final displayText = text ?? profile.usageExpireText(usage);
+    if (displayText == null) return const SizedBox.shrink();
     final baseStyle = style ?? context.textTheme.labelSmall;
     return Text(
-      text,
+      displayText,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: baseStyle?.copyWith(
@@ -157,7 +158,7 @@ class ProfileInfo extends ConsumerWidget {
 
   Widget _buildWide(BuildContext context, Profile profile) {
     final usage = ProfileUsage.of(profile);
-    final expireText = profile.usageExpireText(usage);
+    final expireText = profile.usageExpireDaysText(usage);
     final colorScheme = context.colorScheme;
     final topRowStyle = context.textTheme.labelMedium?.copyWith(
       color: colorScheme.onSurfaceVariant,
@@ -214,6 +215,7 @@ class ProfileInfo extends ConsumerWidget {
                                 profile,
                                 usage,
                                 style: topRowStyle,
+                                text: expireText,
                               ),
                             ),
                           if (expireText != null && profile.canRefresh)
