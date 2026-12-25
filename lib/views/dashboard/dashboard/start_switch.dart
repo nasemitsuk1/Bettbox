@@ -10,6 +10,11 @@ class _DashboardStartSwitch extends ConsumerStatefulWidget {
 
 class _DashboardStartSwitchState extends ConsumerState<_DashboardStartSwitch>
     with StartToggleMixin {
+  static const _enabledLightColor = Color(0xFF227242);
+  static const _enabledDarkColor = Color(0xFF73CA94);
+  static const _disabledLightColor = Color(0xFFB0383C);
+  static const _disabledDarkColor = Color(0xFFED8E90);
+
   FocusNode? _focusNode;
 
   @override
@@ -59,9 +64,10 @@ class _DashboardStartSwitchState extends ConsumerState<_DashboardStartSwitch>
     );
     final isOutlined = style == StartSwitchStyle.outlined;
     final opacity = WallpaperScope.translucencyOf(context);
-    final tint = displayStart
-        ? colorScheme.primary.withValues(alpha: isLight ? 0.12 : 0.2)
-        : colorScheme.onSurface.withValues(alpha: 0.06);
+    final enabledColor = isLight ? _enabledLightColor : _enabledDarkColor;
+    final disabledColor = isLight ? _disabledLightColor : _disabledDarkColor;
+    final statusColor = displayStart ? enabledColor : disabledColor;
+    final tint = statusColor.withValues(alpha: isLight ? 0.10 : 0.16);
     final groupShape = ActionGroup.shapeOf(context);
     final isGrouped = groupShape != null;
     final trackColor = isGrouped
@@ -75,25 +81,13 @@ class _DashboardStartSwitchState extends ConsumerState<_DashboardStartSwitch>
                   .withValues(alpha: opacity),
           };
     final borderSide = isOutlined && !isGrouped
-        ? BorderSide(
-            color: displayStart
-                ? colorScheme.primary.withValues(alpha: 0.45)
-                : colorScheme.outlineVariant.withValues(
-                    alpha: isLight ? 0.45 : 0.25,
-                  ),
-          )
+        ? BorderSide(color: statusColor.withValues(alpha: 0.45))
         : BorderSide.none;
-    final iconColor = displayStart
-        ? colorScheme.primary
-        : colorScheme.onSurfaceVariant;
+    final iconColor = statusColor;
     final labelMediumStyle = context.textTheme.labelMedium;
     final labels = [
-      (
-        offLabel ?? appLocalizations.disabled,
-        !displayStart,
-        colorScheme.onSurfaceVariant,
-      ),
-      (onLabel ?? appLocalizations.enabled, displayStart, colorScheme.primary),
+      (offLabel ?? appLocalizations.disabled, !displayStart, disabledColor),
+      (onLabel ?? appLocalizations.enabled, displayStart, enabledColor),
     ];
 
     return Padding(
