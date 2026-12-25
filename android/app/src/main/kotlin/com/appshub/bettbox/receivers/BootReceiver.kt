@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.appshub.bettbox.ColdStart
+import com.appshub.bettbox.modules.ProxyOffAlert
 
 class BootReceiver : BroadcastReceiver() {
     companion object {
@@ -28,6 +29,7 @@ class BootReceiver : BroadcastReceiver() {
                 ColdStart.boot(pending::finish)
             } else {
                 Log.d(TAG, "AutoLaunch disabled, skipping background boot")
+                ProxyOffAlert.onBootNotStarted()
             }
         }.onFailure { Log.e(TAG, "Error in BootReceiver", it) }
     }

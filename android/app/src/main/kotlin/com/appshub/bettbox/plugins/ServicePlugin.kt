@@ -7,6 +7,7 @@ import com.appshub.bettbox.ColdStart
 import com.appshub.bettbox.GlobalState
 import com.appshub.bettbox.RunState
 import com.appshub.bettbox.models.VpnOptions
+import com.appshub.bettbox.modules.ProxyOffAlert
 import com.google.gson.Gson
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
@@ -115,6 +116,11 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             "setHighPriorityNotification" -> {
                 val enabled = call.argument<Boolean>("enabled") ?: false
                 VpnPlugin.setHighPriorityNotification(enabled)
+                result.success(true)
+            }
+            "setProxyOffNotification" -> {
+                val enabled = call.argument<Boolean>("enabled") ?: true
+                ProxyOffAlert.setEnabled(enabled)
                 result.success(true)
             }
             else -> result.notImplemented()

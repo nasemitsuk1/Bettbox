@@ -24,6 +24,7 @@ import com.appshub.bettbox.extensions.getIpv6RouteAddress
 import com.appshub.bettbox.extensions.toCIDR
 import com.appshub.bettbox.models.AccessControlMode
 import com.appshub.bettbox.models.VpnOptions
+import com.appshub.bettbox.modules.ProxyOffAlert
 import com.appshub.bettbox.plugins.ServicePlugin
 import com.appshub.bettbox.plugins.VpnPlugin
 import com.appshub.bettbox.R
@@ -409,6 +410,7 @@ class BettboxVpnService : VpnService(), BaseServiceInterface {
         ServicePlugin.appWarn(TAG, "VPN revoked by system")
         runCatching {
             if (GlobalState.flutterEngine == null) ColdStart.stop() else VpnPlugin.handleStop()
+            ProxyOffAlert.syncWithCurrentState()
             getSystemService(android.app.NotificationManager::class.java)
                 ?.cancel(GlobalState.NOTIFICATION_ID)
         }.onFailure { Log.e(TAG, "onRevoke error: ${it.message}") }

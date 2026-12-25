@@ -7,6 +7,10 @@
     <string name="fcm_disconnected_title">FCM disconnected</string>
     <string name="fcm_disconnected_content">Waiting to reconnect, tap to switch node</string>
     <string name="fcm_alert_channel_name">FCM Disconnect Alert</string>
+    <string name="proxy_off_alert_channel_name">Proxy Disabled Alert</string>
+    <string name="proxy_off_title">Proxy disabled</string>
+    <string name="proxy_off_content">Proxy is off, tap Enable to reconnect</string>
+    <string name="proxy_off_action_enable">Enable</string>
     <string name="home_widget_large_label">Subscription · Large</string>
     <string name="home_widget_wide_label">Subscription · Wide</string>
     <string name="home_widget_square_label">Subscription · Square</string>

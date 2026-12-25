@@ -33,6 +33,7 @@ object FcmDisconnectMonitor {
     private const val DISCONNECT_DEBOUNCE_MS = 5_000L
     private const val INITIAL_DISPLAY_OFFSET_MS = 1_000L
     private const val EXTRA_REQUEST_PROMOTED_ONGOING = "android.requestPromotedOngoing"
+    private const val ACCENT_COLOR = 0xFFE09F3E.toInt()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = Any()
@@ -43,12 +44,18 @@ object FcmDisconnectMonitor {
     private var isAlertShowing = false
 
     fun start() {
+        val proxyOffShowing = ProxyOffAlert.isShowing()
         synchronized(lock) {
             startedAtElapsedMs = SystemClock.elapsedRealtime()
             disconnectSinceElapsedMs = 0L
             if (isAlertShowing) {
                 isAlertShowing = false
                 cancelNotification()
+            }
+            if (GlobalState.currentRunState != RunState.START || GlobalState.isSmartStopped || proxyOffShowing) {
+                monitorJob?.cancel()
+                monitorJob = null
+                return
             }
             if (isInteractive()) {
                 restartLoopLocked()
@@ -71,8 +78,9 @@ object FcmDisconnectMonitor {
     }
 
     fun onScreenStateChanged(isOn: Boolean) {
+        val proxyOffShowing = ProxyOffAlert.isShowing()
         synchronized(lock) {
-            if (GlobalState.currentRunState != RunState.START || GlobalState.isSmartStopped) {
+            if (GlobalState.currentRunState != RunState.START || GlobalState.isSmartStopped || proxyOffShowing) {
                 monitorJob?.cancel()
                 monitorJob = null
                 return
@@ -88,7 +96,7 @@ object FcmDisconnectMonitor {
 
     fun onNetworkChanged() {
         scope.launch {
-            if (GlobalState.currentRunState != RunState.START || GlobalState.isSmartStopped) {
+            if (GlobalState.currentRunState != RunState.START || GlobalState.isSmartStopped || ProxyOffAlert.isShowing()) {
                 return@launch
             }
             evaluate()
@@ -99,7 +107,7 @@ object FcmDisconnectMonitor {
         monitorJob?.cancel()
         monitorJob = scope.launch {
             while (isActive) {
-                if (GlobalState.currentRunState != RunState.START || GlobalState.isSmartStopped) {
+                if (GlobalState.currentRunState != RunState.START || GlobalState.isSmartStopped || ProxyOffAlert.isShowing()) {
                     stop()
                     break
                 }
@@ -113,6 +121,10 @@ object FcmDisconnectMonitor {
     }
 
     private fun evaluate() {
+        if (GlobalState.currentRunState != RunState.START || GlobalState.isSmartStopped || ProxyOffAlert.isShowing()) {
+            stop()
+            return
+        }
         val fcmStart = Core.readFcmStart()
         val nowElapsed = SystemClock.elapsedRealtime()
         var shouldShow = false
@@ -149,6 +161,10 @@ object FcmDisconnectMonitor {
         if (shouldDismiss) {
             cancelNotification()
         } else if (shouldShow) {
+            if (GlobalState.currentRunState != RunState.START || GlobalState.isSmartStopped || ProxyOffAlert.isShowing()) {
+                synchronized(lock) { isAlertShowing = false }
+                return
+            }
             showNotification()
         }
     }
@@ -190,6 +206,10 @@ object FcmDisconnectMonitor {
     }
 
     private fun showNotification() {
+        if (GlobalState.currentRunState != RunState.START || GlobalState.isSmartStopped || ProxyOffAlert.isShowing()) {
+            synchronized(lock) { isAlertShowing = false }
+            return
+        }
         runCatching {
             val context = BettboxApplication.getAppContext()
             val manager = context.getSystemService<NotificationManager>() ?: return
@@ -206,6 +226,7 @@ object FcmDisconnectMonitor {
 
             builder.apply {
                 setSmallIcon(R.drawable.ic)
+                setColor(ACCENT_COLOR)
                 setContentTitle(context.getString(R.string.fcm_disconnected_title))
                 setContentText(context.getString(R.string.fcm_disconnected_content))
                 setContentIntent(createLaunchPendingIntent(context))

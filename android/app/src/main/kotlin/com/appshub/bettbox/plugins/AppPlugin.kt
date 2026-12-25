@@ -31,6 +31,7 @@ import com.appshub.bettbox.R
 import com.appshub.bettbox.extensions.awaitResult
 import com.appshub.bettbox.extensions.getActionIntent
 import com.appshub.bettbox.models.Package
+import com.appshub.bettbox.modules.ProxyOffAlert
 import com.appshub.bettbox.widget.HomeWidgets
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngineCache
@@ -700,6 +701,9 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         when (requestCode) {
             NOTIFICATION_PERMISSION_REQUEST_CODE -> {
                 isBlockNotification = true
+                if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+                    ProxyOffAlert.syncWithCurrentState()
+                }
                 requestLocalNetworkPermission()
             }
             LOCAL_NETWORK_PERMISSION_REQUEST_CODE -> {

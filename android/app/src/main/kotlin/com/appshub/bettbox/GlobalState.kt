@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.service.quicksettings.TileService
+import com.appshub.bettbox.modules.ProxyOffAlert
 import com.appshub.bettbox.plugins.AppPlugin
 import com.appshub.bettbox.plugins.TilePlugin
 import com.appshub.bettbox.plugins.VpnPlugin
@@ -39,8 +40,10 @@ object GlobalState {
     const val NOTIFICATION_CHANNEL_HIGH = "Bettbox_High"
     const val NOTIFICATION_CHANNEL_SUSPENDED = "Bettbox_Suspended"
     const val NOTIFICATION_CHANNEL_FCM_ALERT = "Bettbox_FCM_Alert"
+    const val NOTIFICATION_CHANNEL_PROXY_OFF_ALERT = "Bettbox_Proxy_Off_Alert"
     const val NOTIFICATION_ID = 1
     const val NOTIFICATION_ID_FCM_ALERT = 2
+    const val NOTIFICATION_ID_PROXY_OFF_ALERT = 3
 
     private const val TOGGLE_DEBOUNCE_MS = 1000L
     private const val PENDING_TIMEOUT_MS = 5000L
@@ -137,6 +140,7 @@ object GlobalState {
             if (currentRunState == RunState.PENDING) {
                 android.util.Log.w("GlobalState", "PENDING state timeout, resetting to STOP")
                 updateRunState(RunState.STOP)
+                ProxyOffAlert.syncWithCurrentState()
             }
         }
     }

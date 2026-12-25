@@ -7,6 +7,7 @@ import android.os.Looper
 import android.widget.Toast
 import com.appshub.bettbox.core.Core
 import com.appshub.bettbox.models.VpnOptions
+import com.appshub.bettbox.modules.ProxyOffAlert
 import com.appshub.bettbox.modules.SmartAutoStop
 import com.appshub.bettbox.plugins.AppPlugin
 import com.appshub.bettbox.plugins.ServicePlugin
@@ -78,6 +79,8 @@ object ColdStart {
         val autoRun: Boolean get() = json.flag("auto-run")
         val speedNotification: Boolean get() = json.flag("speed-notification")
         val highPriorityNotification: Boolean get() = json.flag("high-priority-notification")
+        val proxyOffNotification: Boolean get() = json.flag("proxy-off-notification", default = true)
+        val hasProxyOffNotification: Boolean get() = json.hasFlag("proxy-off-notification")
         val smartAutoStop: Boolean get() = json.flag("smart-auto-stop")
         val smartAutoStopNetworks: String get() = json.text("smart-auto-stop-networks")
         val startTip: String get() = json.text("start-tip")
@@ -101,6 +104,9 @@ object ColdStart {
             }
         }.apply()
         cached = snapshot
+        if (snapshot.hasProxyOffNotification) {
+            ProxyOffAlert.persistEnabled(snapshot.proxyOffNotification)
+        }
     }
 
     fun snapshot(): Snapshot? =
@@ -134,7 +140,10 @@ object ColdStart {
         scope.launch {
             try {
                 val autoRun = lock.withLock { prepare() }?.autoRun ?: false
-                if (!autoRun) return@launch
+                if (!autoRun) {
+                    ProxyOffAlert.onBootNotStarted()
+                    return@launch
+                }
                 withContext(Dispatchers.Main) { GlobalState.handleStart(skipDebounce = true) }
                 joinLaunch()
             } finally {
@@ -308,8 +317,11 @@ object ColdStart {
 private fun JsonObject.text(key: String): String =
     get(key)?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
 
-private fun JsonObject.flag(key: String): Boolean =
-    get(key)?.takeIf { it.isJsonPrimitive }?.asBoolean ?: false
+private fun JsonObject.flag(key: String, default: Boolean = false): Boolean =
+    get(key)?.takeIf { it.isJsonPrimitive }?.asBoolean ?: default
+
+private fun JsonObject.hasFlag(key: String): Boolean =
+    get(key)?.let { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean } == true
 
 private fun JsonObject.objectText(key: String): String =
     get(key)?.takeIf { it.isJsonObject }?.toString() ?: "{}"

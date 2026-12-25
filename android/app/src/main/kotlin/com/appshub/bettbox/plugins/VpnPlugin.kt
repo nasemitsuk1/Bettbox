@@ -31,6 +31,7 @@ import com.appshub.bettbox.extensions.trafficSpeedInfo
 import com.appshub.bettbox.models.StartForegroundParams
 import com.appshub.bettbox.models.VpnOptions
 import com.appshub.bettbox.modules.FcmDisconnectMonitor
+import com.appshub.bettbox.modules.ProxyOffAlert
 import com.appshub.bettbox.modules.SmartAutoStop
 import com.appshub.bettbox.modules.SuspendModule
 import com.appshub.bettbox.services.BaseServiceInterface
@@ -120,6 +121,8 @@ data object VpnPlugin {
             if (GlobalState.currentRunState == RunState.START) {
                 ServicePlugin.appWarn("VpnPlugin", "Service disconnected while running")
                 GlobalState.updateRunState(RunState.STOP)
+                FcmDisconnectMonitor.stop()
+                ProxyOffAlert.syncWithCurrentState()
                 ServicePlugin.notifyVpnStartFailed()
                 ServicePlugin.notifyRunStateChanged(RunState.STOP)
             }
@@ -723,6 +726,7 @@ data object VpnPlugin {
                     }
                 }
                 GlobalState.updateRunState(RunState.STOP)
+                ProxyOffAlert.syncWithCurrentState()
                 ServicePlugin.notifyVpnStartFailed()
             }
             return
@@ -739,12 +743,14 @@ data object VpnPlugin {
                 val startAllowed = GlobalState.runLock.withLock {
                     if (GlobalState.currentRunState == RunState.START) {
                         android.util.Log.d("VpnPlugin", "Service already running, refreshing notification")
+                        ProxyOffAlert.dismiss()
                         scope.launch { startForeground() }
                         return@withLock false
                     }
                     if (currentOptions == null) {
                         ServicePlugin.appError("VpnPlugin", "Start failed, no options")
                         GlobalState.updateRunState(RunState.STOP)
+                        ProxyOffAlert.syncWithCurrentState()
                         return@withLock false
                     }
                     wasSmartStopped = GlobalState.isSmartStopped
@@ -770,6 +776,8 @@ data object VpnPlugin {
             } catch (e: Exception) {
                 ServicePlugin.appError("VpnPlugin", "Start failed: ${e.message}")
                 GlobalState.updateRunState(RunState.STOP)
+                FcmDisconnectMonitor.stop()
+                ProxyOffAlert.syncWithCurrentState()
             }
         }
     }
@@ -812,6 +820,8 @@ data object VpnPlugin {
                     }
                 }
                 if (!shouldHandle) return false
+                FcmDisconnectMonitor.stop()
+                ProxyOffAlert.syncWithCurrentState()
                 val appPlugin = if (notifyOnFailure) GlobalState.getCurrentAppPlugin() else null
                 if (appPlugin != null) {
                     withContext(Dispatchers.Main) {
@@ -847,6 +857,8 @@ data object VpnPlugin {
         if (fd == null || (currentOptions.enable && fd <= 0)) {
             ServicePlugin.appError("VpnPlugin", "Establish VPN failed after retry")
             GlobalState.runLock.withLock { GlobalState.updateRunState(RunState.STOP) }
+            FcmDisconnectMonitor.stop()
+            ProxyOffAlert.syncWithCurrentState()
             if (notifyOnFailure) {
                 ServicePlugin.notifyVpnStartFailed()
             }
@@ -859,7 +871,13 @@ data object VpnPlugin {
                 false
             } else true
         }
-        if (!canStart) return false
+        if (!canStart) {
+            if (GlobalState.currentRunState == RunState.STOP) {
+                FcmDisconnectMonitor.stop()
+                ProxyOffAlert.syncWithCurrentState()
+            }
+            return false
+        }
 
         tunStartedAt = SystemClock.elapsedRealtime()
         val tunStarted = com.appshub.bettbox.core.Core.startTun(
@@ -870,6 +888,8 @@ data object VpnPlugin {
         if (!tunStarted) {
             ServicePlugin.appError("VpnPlugin", "Start TUN failed")
             GlobalState.runLock.withLock { GlobalState.updateRunState(RunState.STOP) }
+            FcmDisconnectMonitor.stop()
+            ProxyOffAlert.syncWithCurrentState()
             if (notifyOnFailure) {
                 ServicePlugin.notifyVpnStartFailed()
             }
@@ -896,6 +916,7 @@ data object VpnPlugin {
         onUpdateNetwork()
         if (started) {
             syncUnderlyingNetworks()
+            ProxyOffAlert.dismiss()
             FcmDisconnectMonitor.start()
             ServicePlugin.notifyRunStateChanged(RunState.START)
         }
@@ -976,6 +997,7 @@ data object VpnPlugin {
 
         stopSpeedTicker()
         FcmDisconnectMonitor.stop()
+        ProxyOffAlert.syncWithCurrentState()
         cancelOfflineUnderlyingCheck()
         suspendModule?.uninstall()
         suspendModule = null
@@ -1030,6 +1052,7 @@ data object VpnPlugin {
         }
         stopSpeedTicker()
         FcmDisconnectMonitor.stop()
+        ProxyOffAlert.dismiss()
         cancelOfflineUnderlyingCheck()
         suspendModule?.uninstall()
         suspendModule = null
@@ -1068,11 +1091,14 @@ data object VpnPlugin {
 
             (bettBoxService as? BettboxService)?.resetNotificationBuilder()
             (bettBoxService as? BettboxVpnService)?.resetNotificationBuilder()
-            performStartCore(options, retry = false, notifyOnFailure = false)
-            withContext(Dispatchers.Main) {
-                Toast.makeText(BettboxApplication.getAppContext(), "Bettbox Connected", Toast.LENGTH_SHORT).show()
+            val started = performStartCore(options, retry = false, notifyOnFailure = false)
+            if (started) {
+                ProxyOffAlert.dismiss()
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(BettboxApplication.getAppContext(), "Bettbox Connected", Toast.LENGTH_SHORT).show()
+                }
+                ServicePlugin.notifyNetworkChanged()
             }
-            ServicePlugin.notifyNetworkChanged()
         }
         return true
     }
@@ -1092,6 +1118,7 @@ data object VpnPlugin {
                 GlobalState.runLock.withLock {
                     if (GlobalState.currentRunState == RunState.PENDING) {
                         GlobalState.updateRunState(RunState.STOP)
+                        ProxyOffAlert.syncWithCurrentState()
                     }
                 }
             }
