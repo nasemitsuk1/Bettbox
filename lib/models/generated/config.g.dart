@@ -418,6 +418,7 @@ _VpnProps _$VpnPropsFromJson(Map<String, dynamic> json) => _VpnProps(
   disableQuicBypassDirect: json['disableQuicBypassDirect'] as bool? ?? false,
   highPriorityNotification: json['highPriorityNotification'] as bool? ?? false,
   networkSpeedNotification: json['networkSpeedNotification'] as bool? ?? false,
+  proxyOffNotification: json['proxyOffNotification'] as bool? ?? true,
   trayEnhancement: json['trayEnhancement'] as bool? ?? false,
   trayLeftClickBehavior:
       $enumDecodeNullable(
@@ -453,6 +454,7 @@ Map<String, dynamic> _$VpnPropsToJson(_VpnProps instance) => <String, dynamic>{
   'disableQuicBypassDirect': instance.disableQuicBypassDirect,
   'highPriorityNotification': instance.highPriorityNotification,
   'networkSpeedNotification': instance.networkSpeedNotification,
+  'proxyOffNotification': instance.proxyOffNotification,
   'trayEnhancement': instance.trayEnhancement,
   'trayLeftClickBehavior':
       _$TrayClickBehaviorEnumMap[instance.trayLeftClickBehavior]!,
@@ -780,6 +782,9 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
       ? const TextScale()
       : TextScale.fromJson(json['textScale'] as Map<String, dynamic>),
   useHarmonyFont: json['useHarmonyFont'] as bool? ?? false,
+  useCustomFont: json['useCustomFont'] as bool? ?? true,
+  customFontFile: json['customFontFile'] as String?,
+  customFontName: json['customFontName'] as String?,
   usePhosphorIcons: json['usePhosphorIcons'] as bool? ?? true,
   invertTrayIcon: json['invertTrayIcon'] as bool? ?? false,
   wallpaper: json['wallpaper'] == null
@@ -802,6 +807,9 @@ Map<String, dynamic> _$ThemePropsToJson(_ThemeProps instance) =>
       'schemeVariant': _$DynamicSchemeVariantEnumMap[instance.schemeVariant]!,
       'textScale': instance.textScale,
       'useHarmonyFont': instance.useHarmonyFont,
+      'useCustomFont': instance.useCustomFont,
+      'customFontFile': instance.customFontFile,
+      'customFontName': instance.customFontName,
       'usePhosphorIcons': instance.usePhosphorIcons,
       'invertTrayIcon': instance.invertTrayIcon,
       'wallpaper': instance.wallpaper,

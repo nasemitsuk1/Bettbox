@@ -510,6 +510,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "将删除所有配置的延迟历史记录，此操作无法撤销",
     ),
     "clearFilter": MessageLookupByLibrary.simpleMessage("清除筛选"),
+    "clearFont": MessageLookupByLibrary.simpleMessage(
+      "清除字体",
+    ),
     "clipboard": MessageLookupByLibrary.simpleMessage("剪切板"),
     "clipboardDesc": MessageLookupByLibrary.simpleMessage("自动获取剪切板订阅链接"),
     "clipboardExport": MessageLookupByLibrary.simpleMessage("导出剪贴板"),
@@ -580,6 +583,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "currentSelection": MessageLookupByLibrary.simpleMessage("当前选择"),
     "custom": MessageLookupByLibrary.simpleMessage("自定义"),
     "customDashboardTitle": MessageLookupByLibrary.simpleMessage("个性标题"),
+    "customFont": MessageLookupByLibrary.simpleMessage(
+      "自定义字体",
+    ),
+    "customFontDesc": MessageLookupByLibrary.simpleMessage(
+      "点击导入 .ttf 或 .otf 字体文件",
+    ),
     "customRuleSetUrl": MessageLookupByLibrary.simpleMessage("自定义规则集地址"),
     "customScriptOptions": MessageLookupByLibrary.simpleMessage("自定义规则开关"),
     "customUrl": MessageLookupByLibrary.simpleMessage("自定义 URL"),
@@ -870,7 +879,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "flagged": MessageLookupByLibrary.simpleMessage("已标记"),
     "fluctuation": MessageLookupByLibrary.simpleMessage("高延迟"),
     "foldingCube": MessageLookupByLibrary.simpleMessage("魔方翻折"),
+    "fontDesc": MessageLookupByLibrary.simpleMessage(
+      "选择系统默认、内置或自定义字体",
+    ),
     "fontFamily": MessageLookupByLibrary.simpleMessage("字体"),
+    "fontFileMissing": MessageLookupByLibrary.simpleMessage(
+      "本地字体文件不存在，已自动回退",
+    ),
+    "fontHarmony": MessageLookupByLibrary.simpleMessage(
+      "HarmonyOS Sans",
+    ),
+    "fontPreviewText": MessageLookupByLibrary.simpleMessage(
+      "Bettbox 代理客户端 · 中文字体预览 · ABCabc 0123456789",
+    ),
+    "fontSystemDefault": MessageLookupByLibrary.simpleMessage(
+      "系统默认",
+    ),
+    "fontSystemDefaultDesc": MessageLookupByLibrary.simpleMessage(
+      "跟随系统默认字体渲染",
+    ),
     "forceDnsMapping": MessageLookupByLibrary.simpleMessage("强制 DNS 映射"),
     "forceDnsMappingDesc": MessageLookupByLibrary.simpleMessage(
       "强制将 DNS 查询结果映射到连接",
@@ -954,6 +981,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "import": MessageLookupByLibrary.simpleMessage("导入"),
     "importFailed": MessageLookupByLibrary.simpleMessage("导入失败"),
     "importFile": MessageLookupByLibrary.simpleMessage("通过文件导入"),
+    "importFont": MessageLookupByLibrary.simpleMessage(
+      "导入字体",
+    ),
     "importFromCode": MessageLookupByLibrary.simpleMessage("通过代码导入"),
     "importFromURL": MessageLookupByLibrary.simpleMessage("从 URL 导入"),
     "importUrl": MessageLookupByLibrary.simpleMessage("通过 URL 导入"),
@@ -983,6 +1013,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "interval": MessageLookupByLibrary.simpleMessage("间隔"),
     "intranetAndGateway": MessageLookupByLibrary.simpleMessage("内网与网关"),
     "intranetIP": MessageLookupByLibrary.simpleMessage("内网 IP"),
+    "invalidFontFile": MessageLookupByLibrary.simpleMessage(
+      "无效或损坏的字体文件（仅支持 .ttf / .otf）",
+    ),
     "invalidIconSet": MessageLookupByLibrary.simpleMessage("不是有效的图标集"),
     "invalidIpFormat": MessageLookupByLibrary.simpleMessage("无效的 IP 或 CIDR 格式"),
     "ip": MessageLookupByLibrary.simpleMessage("IP"),
@@ -1709,6 +1742,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyGroupsCount": MessageLookupByLibrary.simpleMessage("代理组"),
     "proxyNameserver": MessageLookupByLibrary.simpleMessage("代理域名服务器"),
     "proxyNameserverDesc": MessageLookupByLibrary.simpleMessage("用于解析代理节点的域名"),
+    "proxyOffNotification": MessageLookupByLibrary.simpleMessage(
+      "代理关闭提醒",
+    ),
+    "proxyOffNotificationDesc": MessageLookupByLibrary.simpleMessage(
+      "代理关闭时在通知栏显示持续提醒",
+    ),
     "proxyPort": MessageLookupByLibrary.simpleMessage("代理端口"),
     "proxyPortDesc": MessageLookupByLibrary.simpleMessage("设置 Clash 监听端口"),
     "proxyProviders": MessageLookupByLibrary.simpleMessage("代理提供者"),
@@ -1793,6 +1832,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "rename": MessageLookupByLibrary.simpleMessage("重命名"),
     "replace": MessageLookupByLibrary.simpleMessage("替换"),
     "replaceAll": MessageLookupByLibrary.simpleMessage("全部替换"),
+    "replaceFont": MessageLookupByLibrary.simpleMessage(
+      "替换字体",
+    ),
     "request": MessageLookupByLibrary.simpleMessage("请求"),
     "reset": MessageLookupByLibrary.simpleMessage("重置"),
     "resetIconCache": MessageLookupByLibrary.simpleMessage("重置图标缓存"),

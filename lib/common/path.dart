@@ -288,6 +288,11 @@ class AppPath {
     return join(directory.path, 'wallpaper');
   }
 
+  Future<String> get fontsPath async {
+    final directory = await dataDir.future;
+    return join(directory.path, 'fonts');
+  }
+
   Future<String> get uiPath async {
     final directory = await dataDir.future;
     return join(directory.path, 'ui');

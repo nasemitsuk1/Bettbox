@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
+import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/config.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/views/wallpaper.dart';
@@ -36,18 +37,9 @@ class ThemeView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final shouldShowHarmonyFont = ref.watch(
-      appSettingProvider.select(
-        (state) => switch (state.locale) {
-          final locale? => locale.startsWith('zh') || locale.startsWith('en'),
-          null => false,
-        },
-      ),
-    );
-
     final toggleItems = <Widget>[
       if (isWallpaperSupported) const _WallpaperItem(),
-      if (shouldShowHarmonyFont) const _HarmonyFontItem(),
+      const _FontItem(),
       const _PhosphorIconsItem(),
       if (system.isWindows) const _TrayIconInvertItem(),
       const _TextScaleFactorItem(),
@@ -387,35 +379,466 @@ class _WallpaperItem extends StatelessWidget {
   }
 }
 
-class _HarmonyFontItem extends ConsumerWidget {
-  const _HarmonyFontItem();
+enum _FontChoice { system, harmony, custom }
+
+class _FontItem extends ConsumerWidget {
+  const _FontItem();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final useHarmonyFont = ref.watch(
-      themeSettingProvider.select((state) => state.useHarmonyFont),
-    );
+    final (useHarmonyFont, useCustomFont, customFontFile, customFontName) = ref
+        .watch(
+          themeSettingProvider.select(
+            (state) => (
+              state.useHarmonyFont,
+              state.useCustomFont,
+              state.customFontFile,
+              state.customFontName,
+            ),
+          ),
+        );
     final textTheme = Theme.of(context).textTheme;
     final onSurfaceVariant = context.colorScheme.onSurfaceVariant;
-    return ListItem.switchItem(
-      leading: const AppIcon(Icons.font_download_outlined),
-      horizontalTitleGap: 12,
-      title: Text(
-        appLocalizations.harmonyFont,
-        style: textTheme.titleSmall?.copyWith(color: onSurfaceVariant),
-      ),
-      subtitle: Text(
-        appLocalizations.harmonyFontDesc,
-        style: textTheme.bodySmall?.copyWith(
-          color: onSurfaceVariant.withValues(alpha: 0.7),
-        ),
-      ),
-      delegate: SwitchDelegate(
-        value: useHarmonyFont,
-        onChanged: (value) {
-          ref
-              .read(themeSettingProvider.notifier)
-              .updateState((state) => state.copyWith(useHarmonyFont: value));
+    return ValueListenableBuilder<int>(
+      valueListenable: customFontManager.revision,
+      builder: (_, _, _) {
+        final loadedFamily = customFontManager.loadedFamilyFor(customFontFile);
+        final String activeLabel;
+        if (useCustomFont && customFontFile != null && loadedFamily != null) {
+          activeLabel = customFontName?.isNotEmpty == true
+              ? customFontName!
+              : customFontFile;
+        } else if (useHarmonyFont) {
+          activeLabel = appLocalizations.fontHarmony;
+        } else {
+          activeLabel = appLocalizations.fontSystemDefault;
+        }
+
+        return ListItem(
+          leading: const AppIcon(Icons.font_download_outlined),
+          horizontalTitleGap: 12,
+          trailing: AppIcon(
+            Icons.chevron_right_rounded,
+            size: 20,
+            color: onSurfaceVariant.opacity60,
+          ),
+          title: Text(
+            appLocalizations.fontFamily,
+            style: textTheme.titleSmall?.copyWith(color: onSurfaceVariant),
+          ),
+          subtitle: Text(
+            activeLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.bodySmall?.copyWith(
+              color: onSurfaceVariant.withValues(alpha: 0.7),
+            ),
+          ),
+          onTap: () => unawaited(
+            showSheet<void>(
+              context: context,
+              props: const SheetProps(expandable: false),
+              builder: (_, type) => _FontSettingsSheet(type: type),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _FontSettingsSheet extends ConsumerStatefulWidget {
+  final SheetType type;
+
+  const _FontSettingsSheet({required this.type});
+
+  @override
+  ConsumerState<_FontSettingsSheet> createState() => _FontSettingsSheetState();
+}
+
+class _FontSettingsSheetState extends ConsumerState<_FontSettingsSheet> {
+  bool _isLoading = false;
+  String? _checkedFile;
+  bool _hasLocalFile = false;
+
+  void _syncFileStatus(String? fileName) {
+    if (fileName == _checkedFile) return;
+    _checkedFile = fileName;
+    if (fileName == null || fileName.isEmpty) {
+      _hasLocalFile = false;
+      return;
+    }
+    if (customFontManager.loadedFamilyFor(fileName) != null) {
+      _hasLocalFile = true;
+      return;
+    }
+    _hasLocalFile = false;
+    unawaited(_checkDiskFile(fileName));
+  }
+
+  Future<void> _checkDiskFile(String fileName) async {
+    final exists = await customFontManager.fontFileExists(fileName);
+    if (!mounted || _checkedFile != fileName) return;
+    setState(() => _hasLocalFile = exists);
+  }
+
+  void _selectSystemDefault() {
+    if (_isLoading) return;
+    ref
+        .read(themeSettingProvider.notifier)
+        .updateState(
+          (state) => state.copyWith(useHarmonyFont: false, useCustomFont: false),
+        );
+  }
+
+  void _selectHarmonyFont() {
+    if (_isLoading) return;
+    ref
+        .read(themeSettingProvider.notifier)
+        .updateState(
+          (state) => state.copyWith(useHarmonyFont: true, useCustomFont: false),
+        );
+  }
+
+  Future<void> _activateCustomFont(String fileName) async {
+    if (_isLoading) return;
+    if (customFontManager.loadedFamilyFor(fileName) != null) {
+      ref
+          .read(themeSettingProvider.notifier)
+          .updateState((state) => state.copyWith(useCustomFont: true));
+      return;
+    }
+    setState(() => _isLoading = true);
+    try {
+      final loaded = await customFontManager.loadSavedFont(fileName);
+      if (!mounted) return;
+      if (loaded != null) {
+        setState(() => _hasLocalFile = true);
+        ref
+            .read(themeSettingProvider.notifier)
+            .updateState((state) => state.copyWith(useCustomFont: true));
+      } else {
+        setState(() => _hasLocalFile = false);
+        globalState.showNotifier(appLocalizations.fontFileMissing);
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _pickAndImportFont() async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
+    try {
+      final picked = await picker.pickerFile(
+        allowedExtensions: const ['ttf', 'otf'],
+      );
+      if (picked == null) return;
+      final imported = await customFontManager.importFont(picked);
+      if (!mounted) return;
+      setState(() {
+        _checkedFile = imported.fileName;
+        _hasLocalFile = true;
+      });
+      ref
+          .read(themeSettingProvider.notifier)
+          .updateState(
+            (state) => state.copyWith(
+              customFontFile: imported.fileName,
+              customFontName: imported.displayName,
+              useCustomFont: true,
+            ),
+          );
+    } on CustomFontException catch (e) {
+      globalState.showNotifier(e.message);
+    } catch (e) {
+      commonPrint.warn('Import font failed: $e', module: 'Font');
+      globalState.showNotifier(appLocalizations.invalidFontFile);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _clearCustomFont() async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
+    try {
+      await customFontManager.clearAllFonts();
+      if (!mounted) return;
+      setState(() {
+        _checkedFile = null;
+        _hasLocalFile = false;
+      });
+      ref
+          .read(themeSettingProvider.notifier)
+          .updateState(
+            (state) => state.copyWith(
+              customFontFile: null,
+              customFontName: null,
+              useCustomFont: true,
+            ),
+          );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (useHarmonyFont, useCustomFont, customFontFile, customFontName) = ref
+        .watch(
+          themeSettingProvider.select(
+            (state) => (
+              state.useHarmonyFont,
+              state.useCustomFont,
+              state.customFontFile,
+              state.customFontName,
+            ),
+          ),
+        );
+    final themeProps = ThemeProps(
+      useHarmonyFont: useHarmonyFont,
+      useCustomFont: useCustomFont,
+      customFontFile: customFontFile,
+      customFontName: customFontName,
+    );
+    _syncFileStatus(customFontFile);
+
+    final colorScheme = context.colorScheme;
+    final textTheme = context.textTheme;
+    final dividerColor = colorScheme.outlineVariant.withValues(
+      alpha: colorScheme.brightness == Brightness.light ? 0.45 : 0.25,
+    );
+
+    return AdaptiveSheetScaffold(
+      type: widget.type,
+      title: appLocalizations.fontFamily,
+      body: ValueListenableBuilder<int>(
+        valueListenable: customFontManager.revision,
+        builder: (context, _, _) {
+          final loadedFamily = customFontManager.loadedFamilyFor(
+            themeProps.customFontFile,
+          );
+          final activeFontFamily = customFontManager.resolveFontFamily(
+            themeProps,
+          );
+          final isCustomActive =
+              themeProps.useCustomFont &&
+              themeProps.customFontFile != null &&
+              loadedFamily != null;
+          final selectedChoice = isCustomActive
+              ? _FontChoice.custom
+              : (themeProps.useHarmonyFont
+                    ? _FontChoice.harmony
+                    : _FontChoice.system);
+          final hasImportedFile =
+              themeProps.customFontFile != null &&
+              (loadedFamily != null || _hasLocalFile);
+          final hasMissingBackupRef =
+              themeProps.customFontFile != null && !hasImportedFile;
+
+          final String activeLabel;
+          if (isCustomActive) {
+            activeLabel = themeProps.customFontName?.isNotEmpty == true
+                ? themeProps.customFontName!
+                : themeProps.customFontFile!;
+          } else if (themeProps.useHarmonyFont) {
+            activeLabel = appLocalizations.fontHarmony;
+          } else {
+            activeLabel = appLocalizations.fontSystemDefault;
+          }
+
+          final String customSubtitle;
+          if (hasImportedFile) {
+            customSubtitle = themeProps.customFontName?.isNotEmpty == true
+                ? themeProps.customFontName!
+                : themeProps.customFontFile!;
+          } else if (hasMissingBackupRef) {
+            customSubtitle = appLocalizations.fontFileMissing;
+          } else {
+            customSubtitle = appLocalizations.customFontDesc;
+          }
+
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              8,
+              16,
+              16 + MediaQuery.paddingOf(context).bottom,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                Container(
+                  decoration: panelTileDecoration(context),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 8,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            appLocalizations.preview,
+                            style: textTheme.labelMedium?.copyWith(
+                              color: colorScheme.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Flexible(
+                            child: Text(
+                              activeLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.labelSmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant.opacity80,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        appLocalizations.fontPreviewText,
+                        style: textTheme.bodyLarge?.copyWith(
+                          fontFamily: activeFontFamily,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  decoration: panelTileDecoration(context),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ListItem.radio<_FontChoice>(
+                        title: Text(appLocalizations.fontSystemDefault),
+                        subtitle: Text(appLocalizations.fontSystemDefaultDesc),
+                        delegate: RadioDelegate<_FontChoice>(
+                          value: _FontChoice.system,
+                          groupValue: selectedChoice,
+                          onChanged: (_) => _selectSystemDefault(),
+                        ),
+                      ),
+                      Divider(
+                        height: 1,
+                        thickness: 0.6,
+                        color: dividerColor,
+                        indent: 42,
+                        endIndent: 16,
+                      ),
+                      ListItem.radio<_FontChoice>(
+                        title: Text(appLocalizations.fontHarmony),
+                        subtitle: Text(appLocalizations.harmonyFontDesc),
+                        delegate: RadioDelegate<_FontChoice>(
+                          value: _FontChoice.harmony,
+                          groupValue: selectedChoice,
+                          onChanged: (_) => _selectHarmonyFont(),
+                        ),
+                      ),
+                      Divider(
+                        height: 1,
+                        thickness: 0.6,
+                        color: dividerColor,
+                        indent: 42,
+                        endIndent: 16,
+                      ),
+                      ListItem.radio<_FontChoice>(
+                        title: Text(appLocalizations.customFont),
+                        subtitle: Text(
+                          customSubtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: _isLoading
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : !hasImportedFile
+                            ? AppIcon(
+                                Icons.upload_file_outlined,
+                                size: 20,
+                                color: colorScheme.primary,
+                              )
+                            : null,
+                        delegate: RadioDelegate<_FontChoice>(
+                          value: _FontChoice.custom,
+                          groupValue: selectedChoice,
+                          onChanged: _isLoading
+                              ? null
+                              : (_) {
+                                  if (hasImportedFile) {
+                                    unawaited(
+                                      _activateCustomFont(
+                                        themeProps.customFontFile!,
+                                      ),
+                                    );
+                                  } else {
+                                    unawaited(_pickAndImportFont());
+                                  }
+                                },
+                        ),
+                      ),
+                      if (hasImportedFile || hasMissingBackupRef)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
+                          child: Row(
+                            spacing: 8,
+                            children: [
+                              Expanded(
+                                child: FilledButton.tonalIcon(
+                                  onPressed: _isLoading
+                                      ? null
+                                      : _pickAndImportFont,
+                                  icon: const AppIcon(
+                                    Icons.folder_open_outlined,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    hasImportedFile
+                                        ? appLocalizations.replaceFont
+                                        : appLocalizations.importFont,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: TextButton.icon(
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: colorScheme.error,
+                                  ),
+                                  onPressed: _isLoading
+                                      ? null
+                                      : _clearCustomFont,
+                                  icon: const AppIcon(
+                                    Icons.delete_outline,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    appLocalizations.clearFont,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
         },
       ),
     );

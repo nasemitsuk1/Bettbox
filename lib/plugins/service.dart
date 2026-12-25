@@ -105,6 +105,13 @@ class Service {
       {'enabled': enabled},
     );
   }
+
+  Future<bool?> setProxyOffNotification(bool enabled) async {
+    return await methodChannel.invokeMethod<bool>(
+      'setProxyOffNotification',
+      {'enabled': enabled},
+    );
+  }
 }
 
 Service? get service => system.isAndroid ? Service() : null;

@@ -760,6 +760,7 @@ extension AppControllerRecovery on AppController {
           storeFix: localVpnProps.storeFix,
           highPriorityNotification: localVpnProps.highPriorityNotification,
           networkSpeedNotification: localVpnProps.networkSpeedNotification,
+          proxyOffNotification: localVpnProps.proxyOffNotification,
         );
       }
       _ref.read(patchClashConfigProvider.notifier).value =
@@ -772,13 +773,27 @@ extension AppControllerRecovery on AppController {
           : appSetting.desktopDashboardWidgets,
     );
     _ref.read(vpnSettingProvider.notifier).value = vpnProps;
+    if (system.isAndroid) {
+      unawaited(
+        vpn_service.service?.setProxyOffNotification(
+          vpnProps.proxyOffNotification,
+        ),
+      );
+    }
     _ref.read(networkSettingProvider.notifier).value = networkProps;
     if (config.dav case final dav?) {
       _ref.read(appDAVSettingProvider.notifier).value = dav;
     }
-    _ref.read(themeSettingProvider.notifier).value = config.themeProps.copyWith(
+    final restoredThemeProps = config.themeProps.copyWith(
       wallpaper: _ref.read(themeSettingProvider).wallpaper,
     );
+    if (restoredThemeProps.useCustomFont &&
+        restoredThemeProps.customFontFile != null) {
+      unawaited(
+        customFontManager.loadSavedFont(restoredThemeProps.customFontFile),
+      );
+    }
+    _ref.read(themeSettingProvider.notifier).value = restoredThemeProps;
     _ref.read(proxiesStyleSettingProvider.notifier).value = config.proxiesStyle;
     _ref.read(trafficStatsSettingProvider.notifier).value =
         config.trafficStatsProps;

@@ -4,6 +4,7 @@ export 'app_localizations.dart';
 export 'color.dart';
 export 'constant.dart';
 export 'context.dart';
+export 'custom_font.dart';
 export 'dashboard_metrics.dart';
 export 'converter.dart';
 export 'datetime.dart';

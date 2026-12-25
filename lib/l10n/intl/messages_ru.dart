@@ -672,6 +672,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "История задержки всех профилей будет удалена. Это действие необратимо",
     ),
     "clearFilter": MessageLookupByLibrary.simpleMessage("Сбросить фильтры"),
+    "clearFont": MessageLookupByLibrary.simpleMessage(
+      "Удалить шрифт",
+    ),
     "clipboard": MessageLookupByLibrary.simpleMessage("Буфер обмена"),
     "clipboardDesc": MessageLookupByLibrary.simpleMessage(
       "Автоматически получать ссылки из буфера обмена",
@@ -767,6 +770,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "custom": MessageLookupByLibrary.simpleMessage("Пользовательский"),
     "customDashboardTitle": MessageLookupByLibrary.simpleMessage(
       "Пользовательский заголовок",
+    ),
+    "customFont": MessageLookupByLibrary.simpleMessage(
+      "Свой шрифт",
+    ),
+    "customFontDesc": MessageLookupByLibrary.simpleMessage(
+      "Нажмите, чтобы выбрать файл .ttf или .otf",
     ),
     "customRuleSetUrl": MessageLookupByLibrary.simpleMessage(
       "Пользовательский URL набора правил",
@@ -1162,7 +1171,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "flagged": MessageLookupByLibrary.simpleMessage("Помечен"),
     "fluctuation": MessageLookupByLibrary.simpleMessage("Высокая"),
     "foldingCube": MessageLookupByLibrary.simpleMessage("Складывающийся куб"),
+    "fontDesc": MessageLookupByLibrary.simpleMessage(
+      "Выбор системного, встроенного или своего шрифта",
+    ),
     "fontFamily": MessageLookupByLibrary.simpleMessage("Шрифт"),
+    "fontFileMissing": MessageLookupByLibrary.simpleMessage(
+      "Локальный файл шрифта не найден; выполнен откат",
+    ),
+    "fontHarmony": MessageLookupByLibrary.simpleMessage(
+      "HarmonyOS Sans",
+    ),
+    "fontPreviewText": MessageLookupByLibrary.simpleMessage(
+      "Bettbox Прокси · Русский / 中文 · ABCabc 0123456789",
+    ),
+    "fontSystemDefault": MessageLookupByLibrary.simpleMessage(
+      "Системный по умолчанию",
+    ),
+    "fontSystemDefaultDesc": MessageLookupByLibrary.simpleMessage(
+      "Использовать шрифт системы по умолчанию",
+    ),
     "forceDnsMapping": MessageLookupByLibrary.simpleMessage(
       "Принудительное DNS-отображение",
     ),
@@ -1288,6 +1315,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "import": MessageLookupByLibrary.simpleMessage("Импорт"),
     "importFailed": MessageLookupByLibrary.simpleMessage("Ошибка импорта"),
     "importFile": MessageLookupByLibrary.simpleMessage("Импорт из файла"),
+    "importFont": MessageLookupByLibrary.simpleMessage(
+      "Импортировать",
+    ),
     "importFromCode": MessageLookupByLibrary.simpleMessage("Импорт из кода"),
     "importFromURL": MessageLookupByLibrary.simpleMessage("Импорт из URL"),
     "importUrl": MessageLookupByLibrary.simpleMessage("Импорт по URL"),
@@ -1327,6 +1357,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "interval": MessageLookupByLibrary.simpleMessage("Интервал"),
     "intranetAndGateway": MessageLookupByLibrary.simpleMessage("LAN и шлюз"),
     "intranetIP": MessageLookupByLibrary.simpleMessage("Локальный IP"),
+    "invalidFontFile": MessageLookupByLibrary.simpleMessage(
+      "Неподдерживаемый или повреждённый файл шрифта (только .ttf / .otf)",
+    ),
     "invalidIconSet": MessageLookupByLibrary.simpleMessage(
       "Недопустимый набор значков",
     ),
@@ -2319,6 +2352,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "Разрешение доменов прокси",
     ),
+    "proxyOffNotification": MessageLookupByLibrary.simpleMessage(
+      "Уведомление об отключении",
+    ),
+    "proxyOffNotificationDesc": MessageLookupByLibrary.simpleMessage(
+      "Показывать постоянное уведомление при остановке прокси",
+    ),
     "proxyPort": MessageLookupByLibrary.simpleMessage("Порт прокси"),
     "proxyPortDesc": MessageLookupByLibrary.simpleMessage(
       "Установить порт прослушивания Clash",
@@ -2441,6 +2480,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "rename": MessageLookupByLibrary.simpleMessage("Переименовать"),
     "replace": MessageLookupByLibrary.simpleMessage("Заменить"),
     "replaceAll": MessageLookupByLibrary.simpleMessage("Заменить все"),
+    "replaceFont": MessageLookupByLibrary.simpleMessage(
+      "Заменить",
+    ),
     "request": MessageLookupByLibrary.simpleMessage("Запрос"),
     "reset": MessageLookupByLibrary.simpleMessage("Сброс"),
     "resetIconCache": MessageLookupByLibrary.simpleMessage(

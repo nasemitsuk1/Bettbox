@@ -45,6 +45,10 @@ Future<void> main(List<String> args) async {
     clashCore.preload(),
     loadBundledRouteIcons(),
   ]);
+  final themeProps = globalState.config.themeProps;
+  if (themeProps.useCustomFont && themeProps.customFontFile != null) {
+    await customFontManager.loadSavedFont(themeProps.customFontFile);
+  }
 
   await _runApp();
 }

@@ -1598,5 +1598,19 @@
   "notification": "알림",
   "infoNodes": "노드",
   "infoGroups": "그룹",
-  "infoRules": "규칙"
+  "infoRules": "규칙",
+  "proxyOffNotification": "프록시 종료 알림",
+  "proxyOffNotificationDesc": "프록시 중지 시 알림 표시줄에 지속 알림 표시",
+  "fontDesc": "시스템, 내장 또는 사용자 지정 글꼴 선택",
+  "fontSystemDefault": "시스템 기본값",
+  "fontSystemDefaultDesc": "시스템 기본 글꼴 사용",
+  "fontHarmony": "HarmonyOS Sans",
+  "customFont": "사용자 지정 글꼴",
+  "customFontDesc": "탭하여 .ttf 또는 .otf 글꼴 파일 가져오기",
+  "importFont": "글꼴 가져오기",
+  "replaceFont": "글꼴 교체",
+  "clearFont": "글꼴 삭제",
+  "invalidFontFile": "지원되지 않거나 손상된 글꼴 파일 (.ttf / .otf만 지원)",
+  "fontFileMissing": "로컬 글꼴 파일이 없어 기본값으로 전환되었습니다",
+  "fontPreviewText": "Bettbox 프록시 · 한국어/中文 미리보기 · ABCabc 0123456789"
 }

@@ -1597,5 +1597,19 @@
   "notification": "Notifications",
   "infoNodes": "Nodes",
   "infoGroups": "Groups",
-  "infoRules": "Rules"
+  "infoRules": "Rules",
+  "proxyOffNotification": "Proxy-Off Alert",
+  "proxyOffNotificationDesc": "Show persistent alert when proxy stops",
+  "fontDesc": "Choose system, built-in, or custom font",
+  "fontSystemDefault": "System Default",
+  "fontSystemDefaultDesc": "Follow the system default font",
+  "fontHarmony": "HarmonyOS Sans",
+  "customFont": "Custom Font",
+  "customFontDesc": "Tap to import a .ttf or .otf font file",
+  "importFont": "Import Font",
+  "replaceFont": "Replace Font",
+  "clearFont": "Clear Font",
+  "invalidFontFile": "Unsupported or corrupted font file (.ttf / .otf only)",
+  "fontFileMissing": "Local font file missing; fell back automatically",
+  "fontPreviewText": "Bettbox Proxy · 中文字体预览 · ABCabc 0123456789"
 }

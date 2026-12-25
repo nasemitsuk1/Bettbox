@@ -70,6 +70,7 @@ extension GlobalStateScripts on GlobalState {
         'auto-run': config.appSetting.autoRun,
         'speed-notification': vpnProps.networkSpeedNotification,
         'high-priority-notification': vpnProps.highPriorityNotification,
+        'proxy-off-notification': vpnProps.proxyOffNotification,
         'smart-auto-stop': vpnProps.smartAutoStop,
         'smart-auto-stop-networks': vpnProps.smartAutoStopNetworks,
         'start-tip': appLocalizations.startVpn,

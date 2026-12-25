@@ -52,10 +52,17 @@ class _VpnContainerState extends ConsumerState<VpnManager> {
           ) ==
           nextProps;
 
+      final onlyProxyOffNotificationChanged =
+          prevProps.copyWith(
+            proxyOffNotification: nextProps.proxyOffNotification,
+          ) ==
+          nextProps;
+
       if (onlySmartAutoStopChanged ||
           onlyQuickResponseChanged ||
           onlyNetworkSpeedChanged ||
-          onlyHighPriorityNotificationChanged) {
+          onlyHighPriorityNotificationChanged ||
+          onlyProxyOffNotificationChanged) {
         return; // No tip needed
       }
 

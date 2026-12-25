@@ -646,6 +646,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Latency history for all profiles will be deleted. This cannot be undone",
     ),
     "clearFilter": MessageLookupByLibrary.simpleMessage("Clear filters"),
+    "clearFont": MessageLookupByLibrary.simpleMessage(
+      "Clear Font",
+    ),
     "clipboard": MessageLookupByLibrary.simpleMessage("Clipboard"),
     "clipboardDesc": MessageLookupByLibrary.simpleMessage(
       "Get profile link from clipboard",
@@ -745,6 +748,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "custom": MessageLookupByLibrary.simpleMessage("Custom"),
     "customDashboardTitle": MessageLookupByLibrary.simpleMessage(
       "Custom Title",
+    ),
+    "customFont": MessageLookupByLibrary.simpleMessage(
+      "Custom Font",
+    ),
+    "customFontDesc": MessageLookupByLibrary.simpleMessage(
+      "Tap to import a .ttf or .otf font file",
     ),
     "customRuleSetUrl": MessageLookupByLibrary.simpleMessage(
       "Custom rule set URL",
@@ -1130,7 +1139,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "flagged": MessageLookupByLibrary.simpleMessage("Flagged"),
     "fluctuation": MessageLookupByLibrary.simpleMessage("High"),
     "foldingCube": MessageLookupByLibrary.simpleMessage("Folding Cube"),
+    "fontDesc": MessageLookupByLibrary.simpleMessage(
+      "Choose system, built-in, or custom font",
+    ),
     "fontFamily": MessageLookupByLibrary.simpleMessage("Font"),
+    "fontFileMissing": MessageLookupByLibrary.simpleMessage(
+      "Local font file missing; fell back automatically",
+    ),
+    "fontHarmony": MessageLookupByLibrary.simpleMessage(
+      "HarmonyOS Sans",
+    ),
+    "fontPreviewText": MessageLookupByLibrary.simpleMessage(
+      "Bettbox Proxy · 中文字体预览 · ABCabc 0123456789",
+    ),
+    "fontSystemDefault": MessageLookupByLibrary.simpleMessage(
+      "System Default",
+    ),
+    "fontSystemDefaultDesc": MessageLookupByLibrary.simpleMessage(
+      "Follow the system default font",
+    ),
     "forceDnsMapping": MessageLookupByLibrary.simpleMessage(
       "Force DNS Mapping",
     ),
@@ -1250,6 +1277,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "import": MessageLookupByLibrary.simpleMessage("Import"),
     "importFailed": MessageLookupByLibrary.simpleMessage("Import failed"),
     "importFile": MessageLookupByLibrary.simpleMessage("Import from File"),
+    "importFont": MessageLookupByLibrary.simpleMessage(
+      "Import Font",
+    ),
     "importFromCode": MessageLookupByLibrary.simpleMessage("Import from Code"),
     "importFromURL": MessageLookupByLibrary.simpleMessage("Import from URL"),
     "importUrl": MessageLookupByLibrary.simpleMessage("Import from URL"),
@@ -1287,6 +1317,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "interval": MessageLookupByLibrary.simpleMessage("Interval"),
     "intranetAndGateway": MessageLookupByLibrary.simpleMessage("LAN & Gateway"),
     "intranetIP": MessageLookupByLibrary.simpleMessage("Local IP"),
+    "invalidFontFile": MessageLookupByLibrary.simpleMessage(
+      "Unsupported or corrupted font file (.ttf / .otf only)",
+    ),
     "invalidIconSet": MessageLookupByLibrary.simpleMessage(
       "Not a valid icon set",
     ),
@@ -2239,6 +2272,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "Resolve proxy node domains",
     ),
+    "proxyOffNotification": MessageLookupByLibrary.simpleMessage(
+      "Proxy-Off Alert",
+    ),
+    "proxyOffNotificationDesc": MessageLookupByLibrary.simpleMessage(
+      "Show persistent alert when proxy stops",
+    ),
     "proxyPort": MessageLookupByLibrary.simpleMessage("Proxy Port"),
     "proxyPortDesc": MessageLookupByLibrary.simpleMessage(
       "Set the Clash listening port",
@@ -2361,6 +2400,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "rename": MessageLookupByLibrary.simpleMessage("Rename"),
     "replace": MessageLookupByLibrary.simpleMessage("Replace"),
     "replaceAll": MessageLookupByLibrary.simpleMessage("Replace All"),
+    "replaceFont": MessageLookupByLibrary.simpleMessage(
+      "Replace Font",
+    ),
     "request": MessageLookupByLibrary.simpleMessage("Request"),
     "reset": MessageLookupByLibrary.simpleMessage("Reset"),
     "resetIconCache": MessageLookupByLibrary.simpleMessage("Reset Icon Cache"),

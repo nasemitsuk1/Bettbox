@@ -376,9 +376,6 @@ class ApplicationState extends ConsumerState<Application>
                 (state) => state.copyWith(wallpaper: const WallpaperProps()),
               ),
             );
-            final fontFamily = themeProps.useHarmonyFont
-                ? 'HarmonyOS_Sans'
-                : null;
             final lightColorScheme = ref.read(
               genColorSchemeProvider(Brightness.light),
             );
@@ -386,51 +383,60 @@ class ApplicationState extends ConsumerState<Application>
               genColorSchemeProvider(Brightness.dark),
             );
 
-            return AppIconScope(
-              usePhosphorIcons: themeProps.usePhosphorIcons,
-              child: MaterialApp(
-                debugShowCheckedModeBanner: false,
-                navigatorKey: globalState.navigatorKey,
-                navigatorObservers: [routeIdleObserver],
-                localizationsDelegates: const [
-                  AppLocalizations.delegate,
-                  ...GlobalMaterialLocalizations.delegates,
-                ],
-                builder: (_, child) {
-                  return Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: ActionIconTheme(
-                      data: themeProps.usePhosphorIcons
-                          ? phosphorActionIconTheme
-                          : const ActionIconThemeData(),
-                      child: ValueListenableBuilder<bool>(
-                        valueListenable: globalState.animationEnabled,
-                        builder: (_, enabled, _) {
-                          return TickerMode(
-                            enabled: enabled,
-                            child: _buildApp(
-                              WallpaperHost(
-                                child: AppSidebarContainer(
-                                  child: _buildPlatformApp(child!),
+            return ValueListenableBuilder<int>(
+              valueListenable: customFontManager.revision,
+              builder: (_, _, _) {
+                final fontFamily = customFontManager.resolveFontFamily(
+                  themeProps,
+                );
+                return AppIconScope(
+                  usePhosphorIcons: themeProps.usePhosphorIcons,
+                  child: MaterialApp(
+                    debugShowCheckedModeBanner: false,
+                    navigatorKey: globalState.navigatorKey,
+                    navigatorObservers: [routeIdleObserver],
+                    localizationsDelegates: const [
+                      AppLocalizations.delegate,
+                      ...GlobalMaterialLocalizations.delegates,
+                    ],
+                    builder: (_, child) {
+                      return Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: ActionIconTheme(
+                          data: themeProps.usePhosphorIcons
+                              ? phosphorActionIconTheme
+                              : const ActionIconThemeData(),
+                          child: ValueListenableBuilder<bool>(
+                            valueListenable: globalState.animationEnabled,
+                            builder: (_, enabled, _) {
+                              return TickerMode(
+                                enabled: enabled,
+                                child: _buildApp(
+                                  WallpaperHost(
+                                    child: AppSidebarContainer(
+                                      child: _buildPlatformApp(child!),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  );
-                },
-                scrollBehavior: BaseScrollBehavior(),
-                title: appName,
-                locale:
-                    utils.getLocaleForString(locale) ?? utils.getSystemLocale(),
-                supportedLocales: AppLocalizations.delegate.supportedLocales,
-                themeMode: themeProps.themeMode,
-                theme: _themeOf(lightColorScheme, fontFamily),
-                darkTheme: _themeOf(darkColorScheme, fontFamily),
-                home: child!,
-              ),
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                    scrollBehavior: BaseScrollBehavior(),
+                    title: appName,
+                    locale:
+                        utils.getLocaleForString(locale) ??
+                        utils.getSystemLocale(),
+                    supportedLocales: AppLocalizations.delegate.supportedLocales,
+                    themeMode: themeProps.themeMode,
+                    theme: _themeOf(lightColorScheme, fontFamily),
+                    darkTheme: _themeOf(darkColorScheme, fontFamily),
+                    home: child!,
+                  ),
+                );
+              },
             );
           },
           child: const RouteSnapshot(child: HomePage()),

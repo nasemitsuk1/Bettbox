@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/common/network_matcher.dart';
 import 'package:bett_box/enum/enum.dart';
@@ -446,6 +448,35 @@ class NetworkSpeedNotificationItem extends ConsumerWidget {
   }
 }
 
+class ProxyOffNotificationItem extends ConsumerWidget {
+  const ProxyOffNotificationItem({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final proxyOffNotification = ref.watch(
+      vpnSettingProvider.select((state) => state.proxyOffNotification),
+    );
+    return ListItem.switchItem(
+      title: Text(appLocalizations.proxyOffNotification),
+      subtitle: Text(appLocalizations.proxyOffNotificationDesc),
+      delegate: SwitchDelegate(
+        value: proxyOffNotification,
+        onChanged: (bool value) async {
+          ref
+              .read(vpnSettingProvider.notifier)
+              .updateState(
+                (state) => state.copyWith(proxyOffNotification: value),
+              );
+          if (system.isAndroid) {
+            await service?.setProxyOffNotification(value);
+            unawaited(globalState.syncColdStart());
+          }
+        },
+      ),
+    );
+  }
+}
+
 class TraySection extends ConsumerWidget {
   const TraySection({super.key});
 
@@ -726,6 +757,7 @@ class _OtherSettingViewState extends State<OtherSettingView>
           items: const [
             HighPriorityNotificationItem(),
             NetworkSpeedNotificationItem(),
+            ProxyOffNotificationItem(),
           ],
         ),
       ...generateSection(

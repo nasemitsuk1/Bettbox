@@ -1602,5 +1602,19 @@
   "notification": "Уведомления",
   "infoNodes": "Узлы",
   "infoGroups": "Группы",
-  "infoRules": "Правила"
+  "infoRules": "Правила",
+  "proxyOffNotification": "Уведомление об отключении",
+  "proxyOffNotificationDesc": "Показывать постоянное уведомление при остановке прокси",
+  "fontDesc": "Выбор системного, встроенного или своего шрифта",
+  "fontSystemDefault": "Системный по умолчанию",
+  "fontSystemDefaultDesc": "Использовать шрифт системы по умолчанию",
+  "fontHarmony": "HarmonyOS Sans",
+  "customFont": "Свой шрифт",
+  "customFontDesc": "Нажмите, чтобы выбрать файл .ttf или .otf",
+  "importFont": "Импортировать",
+  "replaceFont": "Заменить",
+  "clearFont": "Удалить шрифт",
+  "invalidFontFile": "Неподдерживаемый или повреждённый файл шрифта (только .ttf / .otf)",
+  "fontFileMissing": "Локальный файл шрифта не найден; выполнен откат",
+  "fontPreviewText": "Bettbox Прокси · Русский / 中文 · ABCabc 0123456789"
 }

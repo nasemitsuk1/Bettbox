@@ -647,6 +647,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "سوابق تأخیر همه پروفایل‌ها حذف می‌شود و قابل بازگشت نیست",
     ),
     "clearFilter": MessageLookupByLibrary.simpleMessage("پاک کردن فیلترها"),
+    "clearFont": MessageLookupByLibrary.simpleMessage(
+      "حذف فونت",
+    ),
     "clipboard": MessageLookupByLibrary.simpleMessage("حافظه موقت"),
     "clipboardDesc": MessageLookupByLibrary.simpleMessage(
       "دریافت خودکار لینک از حافظه موقت",
@@ -742,6 +745,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "custom": MessageLookupByLibrary.simpleMessage("سفارشی"),
     "customDashboardTitle": MessageLookupByLibrary.simpleMessage(
       "عنوان سفارشی",
+    ),
+    "customFont": MessageLookupByLibrary.simpleMessage(
+      "فونت سفارشی",
+    ),
+    "customFontDesc": MessageLookupByLibrary.simpleMessage(
+      "برای وارد کردن فایل فونت .ttf یا .otf ضربه بزنید",
     ),
     "customRuleSetUrl": MessageLookupByLibrary.simpleMessage(
       "نشانی مجموعه قوانین سفارشی",
@@ -1127,7 +1136,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "flagged": MessageLookupByLibrary.simpleMessage("نشانه‌گذاری‌شده"),
     "fluctuation": MessageLookupByLibrary.simpleMessage("بالا"),
     "foldingCube": MessageLookupByLibrary.simpleMessage("مکعب تاشو"),
+    "fontDesc": MessageLookupByLibrary.simpleMessage(
+      "انتخاب فونت سیستم، داخلی یا سفارشی",
+    ),
     "fontFamily": MessageLookupByLibrary.simpleMessage("فونت"),
+    "fontFileMissing": MessageLookupByLibrary.simpleMessage(
+      "فایل فونت محلی یافت نشد؛ بازگشت خودکار انجام شد",
+    ),
+    "fontHarmony": MessageLookupByLibrary.simpleMessage(
+      "HarmonyOS Sans",
+    ),
+    "fontPreviewText": MessageLookupByLibrary.simpleMessage(
+      "پراکسی Bettbox · فارسی / 中文 · ABCabc 0123456789",
+    ),
+    "fontSystemDefault": MessageLookupByLibrary.simpleMessage(
+      "پیش‌فرض سیستم",
+    ),
+    "fontSystemDefaultDesc": MessageLookupByLibrary.simpleMessage(
+      "استفاده از فونت پیش‌فرض سیستم",
+    ),
     "forceDnsMapping": MessageLookupByLibrary.simpleMessage("نگاشت اجباری DNS"),
     "forceDnsMappingDesc": MessageLookupByLibrary.simpleMessage(
       "نگاشت اجباری نتایج DNS به اتصالات",
@@ -1247,6 +1274,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "وارد کردن ناموفق بود",
     ),
     "importFile": MessageLookupByLibrary.simpleMessage("وارد کردن از فایل"),
+    "importFont": MessageLookupByLibrary.simpleMessage(
+      "وارد کردن فونت",
+    ),
     "importFromCode": MessageLookupByLibrary.simpleMessage(
       "وارد کردن از طریق کد",
     ),
@@ -1288,6 +1318,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "شبکه محلی و گیت‌وی",
     ),
     "intranetIP": MessageLookupByLibrary.simpleMessage("IP شبکه محلی"),
+    "invalidFontFile": MessageLookupByLibrary.simpleMessage(
+      "فایل فونت نامعتبر یا خراب است (فقط .ttf / .otf)",
+    ),
     "invalidIconSet": MessageLookupByLibrary.simpleMessage(
       "مجموعه آیکون معتبر نیست",
     ),
@@ -2260,6 +2293,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "تحلیل دامنه‌های پروکسی",
     ),
+    "proxyOffNotification": MessageLookupByLibrary.simpleMessage(
+      "هشدار قطع پروکسی",
+    ),
+    "proxyOffNotificationDesc": MessageLookupByLibrary.simpleMessage(
+      "نمایش اعلان ماندگار هنگام توقف پروکسی",
+    ),
     "proxyPort": MessageLookupByLibrary.simpleMessage("پورت پروکسی"),
     "proxyPortDesc": MessageLookupByLibrary.simpleMessage(
       "تنظیم پورت گوش به زنگ Clash",
@@ -2384,6 +2423,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "rename": MessageLookupByLibrary.simpleMessage("تغییر نام"),
     "replace": MessageLookupByLibrary.simpleMessage("جایگزینی"),
     "replaceAll": MessageLookupByLibrary.simpleMessage("جایگزینی همه"),
+    "replaceFont": MessageLookupByLibrary.simpleMessage(
+      "جایگزینی فونت",
+    ),
     "request": MessageLookupByLibrary.simpleMessage("درخواست"),
     "reset": MessageLookupByLibrary.simpleMessage("بازنشانی"),
     "resetIconCache": MessageLookupByLibrary.simpleMessage(

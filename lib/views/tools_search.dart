@@ -166,8 +166,8 @@ extension _ToolsSearchItems on _ToolViewState {
             _pushPage(context, appLocalizations.theme, const ThemeView()),
       ),
       _SearchItem(
-        title: appLocalizations.harmonyFont,
-        subtitle: appLocalizations.harmonyFontDesc,
+        title: appLocalizations.fontFamily,
+        subtitle: appLocalizations.fontDesc,
         category: themeCategory,
         onTap: (context, _) =>
             _pushPage(context, appLocalizations.theme, const ThemeView()),
@@ -459,6 +459,17 @@ extension _ToolsSearchItems on _ToolViewState {
         _SearchItem(
           title: appLocalizations.networkSpeedNotification,
           subtitle: appLocalizations.networkSpeedNotificationDesc,
+          category: otherSettingsCategory,
+          onTap: (context, _) => _pushPage(
+            context,
+            appLocalizations.otherSettings,
+            const OtherSettingView(),
+          ),
+        ),
+      if (system.isAndroid)
+        _SearchItem(
+          title: appLocalizations.proxyOffNotification,
+          subtitle: appLocalizations.proxyOffNotificationDesc,
           category: otherSettingsCategory,
           onTap: (context, _) => _pushPage(
             context,

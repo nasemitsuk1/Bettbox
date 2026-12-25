@@ -1598,5 +1598,19 @@
   "notification": "通知",
   "infoNodes": "節點",
   "infoGroups": "代理組",
-  "infoRules": "規則"
+  "infoRules": "規則",
+  "proxyOffNotification": "代理關閉提醒",
+  "proxyOffNotificationDesc": "代理關閉時在通知欄顯示持續提醒",
+  "fontDesc": "選擇系統預設、內建或自訂字體",
+  "fontSystemDefault": "系統預設",
+  "fontSystemDefaultDesc": "跟隨系統預設字體渲染",
+  "fontHarmony": "HarmonyOS Sans",
+  "customFont": "自訂字體",
+  "customFontDesc": "點擊匯入 .ttf 或 .otf 字體檔案",
+  "importFont": "匯入字體",
+  "replaceFont": "替換字體",
+  "clearFont": "清除字體",
+  "invalidFontFile": "無效或損壞的字體檔案（僅支援 .ttf 或 .otf）",
+  "fontFileMissing": "本機字體檔案不存在，已自動回退",
+  "fontPreviewText": "Bettbox 代理用戶端 · 繁體字體預覽 · ABCabc 0123456789"
 }

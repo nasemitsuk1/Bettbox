@@ -218,6 +218,9 @@ extension GlobalStateTasks on GlobalState {
       await service?.setHighPriorityNotification(
         config.vpnProps.highPriorityNotification,
       );
+      await service?.setProxyOffNotification(
+        config.vpnProps.proxyOffNotification,
+      );
     }
     await startUpdateTasks(tasks);
   }

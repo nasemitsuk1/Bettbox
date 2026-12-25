@@ -562,6 +562,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "すべてのプロファイルの遅延履歴を削除します。元に戻せません",
     ),
     "clearFilter": MessageLookupByLibrary.simpleMessage("フィルターをクリア"),
+    "clearFont": MessageLookupByLibrary.simpleMessage(
+      "フォントを削除",
+    ),
     "clipboard": MessageLookupByLibrary.simpleMessage("クリップボード"),
     "clipboardDesc": MessageLookupByLibrary.simpleMessage("クリップボードからURLを自動取得"),
     "clipboardExport": MessageLookupByLibrary.simpleMessage("クリップボードへ書き出し"),
@@ -638,6 +641,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "currentSelection": MessageLookupByLibrary.simpleMessage("現在の選択"),
     "custom": MessageLookupByLibrary.simpleMessage("カスタム"),
     "customDashboardTitle": MessageLookupByLibrary.simpleMessage("カスタムタイトル"),
+    "customFont": MessageLookupByLibrary.simpleMessage(
+      "カスタムフォント",
+    ),
+    "customFontDesc": MessageLookupByLibrary.simpleMessage(
+      "タップして .ttf / .otf フォントを読み込む",
+    ),
     "customRuleSetUrl": MessageLookupByLibrary.simpleMessage("カスタムルールセット URL"),
     "customScriptOptions": MessageLookupByLibrary.simpleMessage("カスタムルール"),
     "customUrl": MessageLookupByLibrary.simpleMessage("カスタムURL"),
@@ -952,7 +961,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "flagged": MessageLookupByLibrary.simpleMessage("フラグ付き"),
     "fluctuation": MessageLookupByLibrary.simpleMessage("高遅延"),
     "foldingCube": MessageLookupByLibrary.simpleMessage("フォールディングキューブ"),
+    "fontDesc": MessageLookupByLibrary.simpleMessage(
+      "システム・内蔵・カスタムフォントを選択",
+    ),
     "fontFamily": MessageLookupByLibrary.simpleMessage("フォント"),
+    "fontFileMissing": MessageLookupByLibrary.simpleMessage(
+      "ローカルのフォントファイルが見つからないため自動的にフォールバックしました",
+    ),
+    "fontHarmony": MessageLookupByLibrary.simpleMessage(
+      "HarmonyOS Sans",
+    ),
+    "fontPreviewText": MessageLookupByLibrary.simpleMessage(
+      "Bettbox プロキシ · 日本語・中文プレビュー · ABCabc 0123456789",
+    ),
+    "fontSystemDefault": MessageLookupByLibrary.simpleMessage(
+      "システムデフォルト",
+    ),
+    "fontSystemDefaultDesc": MessageLookupByLibrary.simpleMessage(
+      "システムの標準フォントを使用",
+    ),
     "forceDnsMapping": MessageLookupByLibrary.simpleMessage("強制DNSマッピング"),
     "forceDnsMappingDesc": MessageLookupByLibrary.simpleMessage(
       "DNSクエリ結果を接続に強制マッピング",
@@ -1050,6 +1077,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "import": MessageLookupByLibrary.simpleMessage("インポート"),
     "importFailed": MessageLookupByLibrary.simpleMessage("インポート失敗"),
     "importFile": MessageLookupByLibrary.simpleMessage("ファイルからインポート"),
+    "importFont": MessageLookupByLibrary.simpleMessage(
+      "フォントを読み込む",
+    ),
     "importFromCode": MessageLookupByLibrary.simpleMessage("コードからインポート"),
     "importFromURL": MessageLookupByLibrary.simpleMessage("URLからインポート"),
     "importUrl": MessageLookupByLibrary.simpleMessage("URLからインポート"),
@@ -1085,6 +1115,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "interval": MessageLookupByLibrary.simpleMessage("間隔"),
     "intranetAndGateway": MessageLookupByLibrary.simpleMessage("LANとゲートウェイ"),
     "intranetIP": MessageLookupByLibrary.simpleMessage("ローカル IP"),
+    "invalidFontFile": MessageLookupByLibrary.simpleMessage(
+      "無効または破損したフォントファイル（.ttf / .otf のみ対応）",
+    ),
     "invalidIconSet": MessageLookupByLibrary.simpleMessage("有効なアイコンセットではありません"),
     "invalidIpFormat": MessageLookupByLibrary.simpleMessage("無効なIPまたはCIDR形式"),
     "ip": MessageLookupByLibrary.simpleMessage("IP"),
@@ -1895,6 +1928,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyGroupsCount": MessageLookupByLibrary.simpleMessage("プロキシグループ"),
     "proxyNameserver": MessageLookupByLibrary.simpleMessage("プロキシ用DNS"),
     "proxyNameserverDesc": MessageLookupByLibrary.simpleMessage("ノードのドメイン解決"),
+    "proxyOffNotification": MessageLookupByLibrary.simpleMessage(
+      "プロキシ停止通知",
+    ),
+    "proxyOffNotificationDesc": MessageLookupByLibrary.simpleMessage(
+      "プロキシ停止時に通知バーで継続的なリマインダーを表示",
+    ),
     "proxyPort": MessageLookupByLibrary.simpleMessage("プロキシポート"),
     "proxyPortDesc": MessageLookupByLibrary.simpleMessage("Clashのリスニングポート設定"),
     "proxyProviders": MessageLookupByLibrary.simpleMessage("プロキシプロバイダー"),
@@ -1989,6 +2028,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "rename": MessageLookupByLibrary.simpleMessage("名前変更"),
     "replace": MessageLookupByLibrary.simpleMessage("置換"),
     "replaceAll": MessageLookupByLibrary.simpleMessage("すべて置換"),
+    "replaceFont": MessageLookupByLibrary.simpleMessage(
+      "フォントを置換",
+    ),
     "request": MessageLookupByLibrary.simpleMessage("リクエスト"),
     "reset": MessageLookupByLibrary.simpleMessage("リセット"),
     "resetIconCache": MessageLookupByLibrary.simpleMessage("アイコンキャッシュをリセット"),

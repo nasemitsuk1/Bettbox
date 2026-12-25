@@ -558,6 +558,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "모든 프로필의 지연 기록이 삭제되며 되돌릴 수 없습니다",
     ),
     "clearFilter": MessageLookupByLibrary.simpleMessage("필터 지우기"),
+    "clearFont": MessageLookupByLibrary.simpleMessage(
+      "글꼴 삭제",
+    ),
     "clipboard": MessageLookupByLibrary.simpleMessage("클립보드"),
     "clipboardDesc": MessageLookupByLibrary.simpleMessage(
       "클립보드에서 구독 링크 자동 가져오기",
@@ -634,6 +637,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "currentSelection": MessageLookupByLibrary.simpleMessage("현재 선택"),
     "custom": MessageLookupByLibrary.simpleMessage("사용자 지정"),
     "customDashboardTitle": MessageLookupByLibrary.simpleMessage("사용자 지정 제목"),
+    "customFont": MessageLookupByLibrary.simpleMessage(
+      "사용자 지정 글꼴",
+    ),
+    "customFontDesc": MessageLookupByLibrary.simpleMessage(
+      "탭하여 .ttf 또는 .otf 글꼴 파일 가져오기",
+    ),
     "customRuleSetUrl": MessageLookupByLibrary.simpleMessage("사용자 지정 규칙 세트 주소"),
     "customScriptOptions": MessageLookupByLibrary.simpleMessage("커스텀 규칙"),
     "customUrl": MessageLookupByLibrary.simpleMessage("사용자 지정 URL"),
@@ -954,7 +963,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "flagged": MessageLookupByLibrary.simpleMessage("표시됨"),
     "fluctuation": MessageLookupByLibrary.simpleMessage("고지연"),
     "foldingCube": MessageLookupByLibrary.simpleMessage("폴딩 큐브"),
+    "fontDesc": MessageLookupByLibrary.simpleMessage(
+      "시스템, 내장 또는 사용자 지정 글꼴 선택",
+    ),
     "fontFamily": MessageLookupByLibrary.simpleMessage("글꼴"),
+    "fontFileMissing": MessageLookupByLibrary.simpleMessage(
+      "로컬 글꼴 파일이 없어 기본값으로 전환되었습니다",
+    ),
+    "fontHarmony": MessageLookupByLibrary.simpleMessage(
+      "HarmonyOS Sans",
+    ),
+    "fontPreviewText": MessageLookupByLibrary.simpleMessage(
+      "Bettbox 프록시 · 한국어/中文 미리보기 · ABCabc 0123456789",
+    ),
+    "fontSystemDefault": MessageLookupByLibrary.simpleMessage(
+      "시스템 기본값",
+    ),
+    "fontSystemDefaultDesc": MessageLookupByLibrary.simpleMessage(
+      "시스템 기본 글꼴 사용",
+    ),
     "forceDnsMapping": MessageLookupByLibrary.simpleMessage("강제 DNS 매핑"),
     "forceDnsMappingDesc": MessageLookupByLibrary.simpleMessage(
       "DNS 쿼리 결과를 연결에 강제 매핑",
@@ -1052,6 +1079,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "import": MessageLookupByLibrary.simpleMessage("가져오기"),
     "importFailed": MessageLookupByLibrary.simpleMessage("가져오기 실패"),
     "importFile": MessageLookupByLibrary.simpleMessage("파일에서 가져오기"),
+    "importFont": MessageLookupByLibrary.simpleMessage(
+      "글꼴 가져오기",
+    ),
     "importFromCode": MessageLookupByLibrary.simpleMessage("코드로 가져오기"),
     "importFromURL": MessageLookupByLibrary.simpleMessage("URL에서 가져오기"),
     "importUrl": MessageLookupByLibrary.simpleMessage("URL에서 가져오기"),
@@ -1087,6 +1117,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "interval": MessageLookupByLibrary.simpleMessage("간격"),
     "intranetAndGateway": MessageLookupByLibrary.simpleMessage("LAN 및 게이트웨이"),
     "intranetIP": MessageLookupByLibrary.simpleMessage("내부 IP"),
+    "invalidFontFile": MessageLookupByLibrary.simpleMessage(
+      "지원되지 않거나 손상된 글꼴 파일 (.ttf / .otf만 지원)",
+    ),
     "invalidIconSet": MessageLookupByLibrary.simpleMessage("올바른 아이콘 세트가 아닙니다"),
     "invalidIpFormat": MessageLookupByLibrary.simpleMessage(
       "유효하지 않은 IP 또는 CIDR 형식입니다",
@@ -1893,6 +1926,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "프록시 노드 도메인 해석",
     ),
+    "proxyOffNotification": MessageLookupByLibrary.simpleMessage(
+      "프록시 종료 알림",
+    ),
+    "proxyOffNotificationDesc": MessageLookupByLibrary.simpleMessage(
+      "프록시 중지 시 알림 표시줄에 지속 알림 표시",
+    ),
     "proxyPort": MessageLookupByLibrary.simpleMessage("프록시 포트"),
     "proxyPortDesc": MessageLookupByLibrary.simpleMessage("Clash 수신 포트 설정"),
     "proxyProviders": MessageLookupByLibrary.simpleMessage("프록시 프로바이더"),
@@ -1983,6 +2022,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "rename": MessageLookupByLibrary.simpleMessage("이름 변경"),
     "replace": MessageLookupByLibrary.simpleMessage("바꾸기"),
     "replaceAll": MessageLookupByLibrary.simpleMessage("모두 바꾸기"),
+    "replaceFont": MessageLookupByLibrary.simpleMessage(
+      "글꼴 교체",
+    ),
     "request": MessageLookupByLibrary.simpleMessage("요청"),
     "reset": MessageLookupByLibrary.simpleMessage("초기화"),
     "resetIconCache": MessageLookupByLibrary.simpleMessage("아이콘 캐시 초기화"),

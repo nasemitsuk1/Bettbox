@@ -1598,5 +1598,19 @@
   "notification": "通知",
   "infoNodes": "ノード",
   "infoGroups": "グループ",
-  "infoRules": "ルール"
+  "infoRules": "ルール",
+  "proxyOffNotification": "プロキシ停止通知",
+  "proxyOffNotificationDesc": "プロキシ停止時に通知バーで継続的なリマインダーを表示",
+  "fontDesc": "システム・内蔵・カスタムフォントを選択",
+  "fontSystemDefault": "システムデフォルト",
+  "fontSystemDefaultDesc": "システムの標準フォントを使用",
+  "fontHarmony": "HarmonyOS Sans",
+  "customFont": "カスタムフォント",
+  "customFontDesc": "タップして .ttf / .otf フォントを読み込む",
+  "importFont": "フォントを読み込む",
+  "replaceFont": "フォントを置換",
+  "clearFont": "フォントを削除",
+  "invalidFontFile": "無効または破損したフォントファイル（.ttf / .otf のみ対応）",
+  "fontFileMissing": "ローカルのフォントファイルが見つからないため自動的にフォールバックしました",
+  "fontPreviewText": "Bettbox プロキシ · 日本語・中文プレビュー · ABCabc 0123456789"
 }

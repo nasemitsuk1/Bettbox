@@ -109,6 +109,7 @@ extension AppControllerStartup on AppController {
   Future<void> handleClear() async {
     await preferences.clearPreferences();
     await cleanWallpapers();
+    await customFontManager.clearAllFonts();
     commonPrint.log('Preferences cleared');
     globalState.config = Config(
       themeProps: defaultThemeProps,
@@ -215,6 +216,13 @@ extension AppControllerStartup on AppController {
         try {
           await applyProfile(silence: true);
         } catch (_) {}
+      }
+      if (system.isAndroid) {
+        unawaited(
+          vpn_service.service?.setProxyOffNotification(
+            _ref.read(vpnSettingProvider).proxyOffNotification,
+          ),
+        );
       }
 
       try {

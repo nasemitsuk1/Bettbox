@@ -1598,5 +1598,19 @@
   "notification": "اعلان‌ها",
   "infoNodes": "گره‌ها",
   "infoGroups": "گروه‌ها",
-  "infoRules": "قوانین"
+  "infoRules": "قوانین",
+  "proxyOffNotification": "هشدار قطع پروکسی",
+  "proxyOffNotificationDesc": "نمایش اعلان ماندگار هنگام توقف پروکسی",
+  "fontDesc": "انتخاب فونت سیستم، داخلی یا سفارشی",
+  "fontSystemDefault": "پیش‌فرض سیستم",
+  "fontSystemDefaultDesc": "استفاده از فونت پیش‌فرض سیستم",
+  "fontHarmony": "HarmonyOS Sans",
+  "customFont": "فونت سفارشی",
+  "customFontDesc": "برای وارد کردن فایل فونت .ttf یا .otf ضربه بزنید",
+  "importFont": "وارد کردن فونت",
+  "replaceFont": "جایگزینی فونت",
+  "clearFont": "حذف فونت",
+  "invalidFontFile": "فایل فونت نامعتبر یا خراب است (فقط .ttf / .otf)",
+  "fontFileMissing": "فایل فونت محلی یافت نشد؛ بازگشت خودکار انجام شد",
+  "fontPreviewText": "پراکسی Bettbox · فارسی / 中文 · ABCabc 0123456789"
 }

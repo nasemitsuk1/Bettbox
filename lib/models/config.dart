@@ -343,6 +343,7 @@ abstract class VpnProps with _$VpnProps {
     @Default(false) bool disableQuicBypassDirect,
     @Default(false) bool highPriorityNotification,
     @Default(false) bool networkSpeedNotification,
+    @Default(true) bool proxyOffNotification,
     @Default(false) bool trayEnhancement,
     @Default(TrayClickBehavior.showPanel)
     TrayClickBehavior trayLeftClickBehavior,
@@ -494,6 +495,9 @@ abstract class ThemeProps with _$ThemeProps {
     @Default(DynamicSchemeVariant.content) DynamicSchemeVariant schemeVariant,
     @Default(TextScale()) TextScale textScale,
     @Default(false) bool useHarmonyFont,
+    @Default(true) bool useCustomFont,
+    String? customFontFile,
+    String? customFontName,
     @Default(true) bool usePhosphorIcons,
     @Default(false) bool invertTrayIcon,
     @Default(WallpaperProps()) WallpaperProps wallpaper,

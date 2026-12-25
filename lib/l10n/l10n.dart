@@ -13803,6 +13803,146 @@ class AppLocalizations {
   String get infoRules {
     return Intl.message('Rules', name: 'infoRules', desc: '', args: []);
   }
+
+  /// `Proxy-Off Alert`
+  String get proxyOffNotification {
+    return Intl.message(
+      'Proxy-Off Alert',
+      name: 'proxyOffNotification',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Show persistent alert when proxy stops`
+  String get proxyOffNotificationDesc {
+    return Intl.message(
+      'Show persistent alert when proxy stops',
+      name: 'proxyOffNotificationDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose system, built-in, or custom font`
+  String get fontDesc {
+    return Intl.message(
+      'Choose system, built-in, or custom font',
+      name: 'fontDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `System Default`
+  String get fontSystemDefault {
+    return Intl.message(
+      'System Default',
+      name: 'fontSystemDefault',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Follow the system default font`
+  String get fontSystemDefaultDesc {
+    return Intl.message(
+      'Follow the system default font',
+      name: 'fontSystemDefaultDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `HarmonyOS Sans`
+  String get fontHarmony {
+    return Intl.message(
+      'HarmonyOS Sans',
+      name: 'fontHarmony',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Custom Font`
+  String get customFont {
+    return Intl.message(
+      'Custom Font',
+      name: 'customFont',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap to import a .ttf or .otf font file`
+  String get customFontDesc {
+    return Intl.message(
+      'Tap to import a .ttf or .otf font file',
+      name: 'customFontDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Import Font`
+  String get importFont {
+    return Intl.message(
+      'Import Font',
+      name: 'importFont',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Replace Font`
+  String get replaceFont {
+    return Intl.message(
+      'Replace Font',
+      name: 'replaceFont',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Clear Font`
+  String get clearFont {
+    return Intl.message(
+      'Clear Font',
+      name: 'clearFont',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unsupported or corrupted font file (.ttf / .otf only)`
+  String get invalidFontFile {
+    return Intl.message(
+      'Unsupported or corrupted font file (.ttf / .otf only)',
+      name: 'invalidFontFile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Local font file missing; fell back automatically`
+  String get fontFileMissing {
+    return Intl.message(
+      'Local font file missing; fell back automatically',
+      name: 'fontFileMissing',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bettbox Proxy · 中文字体预览 · ABCabc 0123456789`
+  String get fontPreviewText {
+    return Intl.message(
+      'Bettbox Proxy · 中文字体预览 · ABCabc 0123456789',
+      name: 'fontPreviewText',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {
