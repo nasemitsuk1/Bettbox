@@ -31,6 +31,7 @@ object FcmDisconnectMonitor {
     private const val POLL_SCREEN_ON_MS = 2_000L
     private const val STARTUP_GRACE_MS = 15_000L
     private const val DISCONNECT_DEBOUNCE_MS = 5_000L
+    private const val INITIAL_DISPLAY_OFFSET_MS = 1_000L
     private const val EXTRA_REQUEST_PROMOTED_ONGOING = "android.requestPromotedOngoing"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -39,14 +40,12 @@ object FcmDisconnectMonitor {
     private var monitorJob: Job? = null
     private var startedAtElapsedMs = 0L
     private var disconnectSinceElapsedMs = 0L
-    private var disconnectSinceWallMs = 0L
     private var isAlertShowing = false
 
     fun start() {
         synchronized(lock) {
             startedAtElapsedMs = SystemClock.elapsedRealtime()
             disconnectSinceElapsedMs = 0L
-            disconnectSinceWallMs = 0L
             if (isAlertShowing) {
                 isAlertShowing = false
                 cancelNotification()
@@ -66,7 +65,6 @@ object FcmDisconnectMonitor {
             monitorJob = null
             startedAtElapsedMs = 0L
             disconnectSinceElapsedMs = 0L
-            disconnectSinceWallMs = 0L
             isAlertShowing = false
         }
         cancelNotification()
@@ -117,7 +115,7 @@ object FcmDisconnectMonitor {
     private fun evaluate() {
         val fcmStart = Core.readFcmStart()
         val nowElapsed = SystemClock.elapsedRealtime()
-        var showAtWallMs = 0L
+        var shouldShow = false
         var shouldDismiss = false
 
         synchronized(lock) {
@@ -126,7 +124,6 @@ object FcmDisconnectMonitor {
             }
             if (fcmStart > 0L) {
                 disconnectSinceElapsedMs = 0L
-                disconnectSinceWallMs = 0L
                 if (isAlertShowing) {
                     isAlertShowing = false
                     shouldDismiss = true
@@ -140,20 +137,19 @@ object FcmDisconnectMonitor {
 
             if (disconnectSinceElapsedMs == 0L) {
                 disconnectSinceElapsedMs = nowElapsed
-                disconnectSinceWallMs = System.currentTimeMillis()
                 return@synchronized
             }
 
             if (!isAlertShowing && nowElapsed - disconnectSinceElapsedMs >= DISCONNECT_DEBOUNCE_MS) {
                 isAlertShowing = true
-                showAtWallMs = disconnectSinceWallMs
+                shouldShow = true
             }
         }
 
         if (shouldDismiss) {
             cancelNotification()
-        } else if (showAtWallMs > 0L) {
-            showNotification(showAtWallMs)
+        } else if (shouldShow) {
+            showNotification()
         }
     }
 
@@ -193,7 +189,7 @@ object FcmDisconnectMonitor {
         return PendingIntent.getActivity(context, GlobalState.NOTIFICATION_ID_FCM_ALERT, intent, flags)
     }
 
-    private fun showNotification(disconnectStartWallMs: Long) {
+    private fun showNotification() {
         runCatching {
             val context = BettboxApplication.getAppContext()
             val manager = context.getSystemService<NotificationManager>() ?: return
@@ -206,6 +202,8 @@ object FcmDisconnectMonitor {
                 Notification.Builder(context)
             }
 
+            val displayStartWallMs = System.currentTimeMillis() - INITIAL_DISPLAY_OFFSET_MS
+
             builder.apply {
                 setSmallIcon(R.drawable.ic)
                 setContentTitle(context.getString(R.string.fcm_disconnected_title))
@@ -215,7 +213,7 @@ object FcmDisconnectMonitor {
                 setOngoing(true)
                 setOnlyAlertOnce(true)
                 setShowWhen(true)
-                setWhen(disconnectStartWallMs)
+                setWhen(displayStartWallMs)
                 setUsesChronometer(true)
                 setChronometerCountDown(false)
                 if (Build.VERSION.SDK_INT >= 36) {
