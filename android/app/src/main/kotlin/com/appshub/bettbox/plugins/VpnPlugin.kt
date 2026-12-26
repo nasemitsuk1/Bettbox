@@ -21,6 +21,7 @@ import android.telephony.TelephonyManager
 import android.widget.Toast
 import androidx.core.content.getSystemService
 import com.appshub.bettbox.BettboxApplication
+import com.appshub.bettbox.ColdStart
 import com.appshub.bettbox.GlobalState
 import com.appshub.bettbox.RunState
 import com.appshub.bettbox.core.Core
@@ -755,13 +756,18 @@ data object VpnPlugin {
                     }
                     wasSmartStopped = GlobalState.isSmartStopped
                     GlobalState.isSmartStopped = false
-                    GlobalState.smartStopOverride = wasSmartStopped
+                    GlobalState.smartStoppedAtWallMs = 0L
+                    GlobalState.smartStopOverride = GlobalState.smartStopOverride || wasSmartStopped
                     GlobalState.updateRunState(RunState.START)
                     lastStartForegroundParams = null
                     true
                 }
 
                 if (!startAllowed || currentOptions == null) return@launch
+                if (wasSmartStopped) {
+                    (bettBoxService as? BettboxService)?.resetNotificationBuilder()
+                    (bettBoxService as? BettboxVpnService)?.resetNotificationBuilder()
+                }
 
                 val started = performStartCore(
                     currentOptions,
@@ -984,6 +990,7 @@ data object VpnPlugin {
         GlobalState.runLock.withLock {
             if (!force && GlobalState.currentRunState == RunState.STOP) return
             GlobalState.isSmartStopped = false
+            GlobalState.smartStoppedAtWallMs = 0L
             GlobalState.smartStopOverride = false
             GlobalState.updateIsStopping(true)
             GlobalState.updateRunState(RunState.STOP)
@@ -1049,6 +1056,7 @@ data object VpnPlugin {
             if (GlobalState.currentRunState == RunState.STOP) return
             GlobalState.updateRunState(RunState.STOP)
             GlobalState.isSmartStopped = true
+            GlobalState.smartStoppedAtWallMs = System.currentTimeMillis() - 1_000L
         }
         stopSpeedTicker()
         FcmDisconnectMonitor.stop()
@@ -1070,12 +1078,16 @@ data object VpnPlugin {
         ServicePlugin.notifyNetworkChanged()
     }
 
-    fun handleSmartResume(options: VpnOptions): Boolean {
+    fun handleSmartResume(options: VpnOptions, manualOverride: Boolean = false): Boolean {
         registerNetworkCallback()
         scope.launch {
             val startAllowed = GlobalState.runLock.withLock {
                 if (GlobalState.currentRunState == RunState.START) return@withLock false
                 GlobalState.isSmartStopped = false
+                GlobalState.smartStoppedAtWallMs = 0L
+                if (manualOverride) {
+                    GlobalState.smartStopOverride = true
+                }
                 this@VpnPlugin.options = options
 
                 if (bettBoxService == null) {
@@ -1094,6 +1106,9 @@ data object VpnPlugin {
             val started = performStartCore(options, retry = false, notifyOnFailure = false)
             if (started) {
                 ProxyOffAlert.dismiss()
+                if (manualOverride) {
+                    requestSmartAutoStopCheck()
+                }
                 withContext(Dispatchers.Main) {
                     Toast.makeText(BettboxApplication.getAppContext(), "Bettbox Connected", Toast.LENGTH_SHORT).show()
                 }
@@ -1101,6 +1116,20 @@ data object VpnPlugin {
             }
         }
         return true
+    }
+
+    fun handleSmartOverrideResume(): Boolean {
+        val currentOptions = options ?: ColdStart.vpnOptions() ?: return false
+        return handleSmartResume(currentOptions, manualOverride = true)
+    }
+
+    fun refreshSuspendedNotification() {
+        if (!GlobalState.isSmartStopped) return
+        (bettBoxService as? BettboxService)?.resetNotificationBuilder()
+        (bettBoxService as? BettboxVpnService)?.resetNotificationBuilder()
+        scope.launch {
+            startForeground()
+        }
     }
 
     fun resumeCore() {

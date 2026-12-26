@@ -68,6 +68,9 @@ object GlobalState {
     var isSmartStopped = false
 
     @Volatile
+    var smartStoppedAtWallMs: Long = 0L
+
+    @Volatile
     var smartStopOverride = false
 
     @Volatile
@@ -205,8 +208,23 @@ object GlobalState {
         updateRunState(RunState.PENDING)
         runLock.withLock {
             val tilePlugin = getCurrentTilePlugin()
-            startPendingTimeout(if (tilePlugin != null) PENDING_TIMEOUT_MS else COLD_START_TIMEOUT_MS)
-            tilePlugin?.handleStart() ?: ColdStart.start()
+            when {
+                tilePlugin != null -> {
+                    startPendingTimeout(PENDING_TIMEOUT_MS)
+                    tilePlugin.handleStart()
+                }
+                isSmartStopped -> {
+                    startPendingTimeout(PENDING_TIMEOUT_MS)
+                    if (!VpnPlugin.handleSmartOverrideResume()) {
+                        startPendingTimeout(COLD_START_TIMEOUT_MS)
+                        ColdStart.start()
+                    }
+                }
+                else -> {
+                    startPendingTimeout(COLD_START_TIMEOUT_MS)
+                    ColdStart.start()
+                }
+            }
         }
         return true
     }

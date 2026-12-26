@@ -19,6 +19,7 @@ import com.appshub.bettbox.R
 import com.appshub.bettbox.RunState
 import com.appshub.bettbox.TempActivity
 import com.appshub.bettbox.extensions.wrapAction
+import com.appshub.bettbox.plugins.VpnPlugin
 
 object ProxyOffAlert {
     private const val TAG = "ProxyOffAlert"
@@ -122,11 +123,16 @@ object ProxyOffAlert {
     }
 
     fun syncWithCurrentState() {
+        if (GlobalState.isSmartStopped) {
+            dismiss()
+            VpnPlugin.refreshSuspendedNotification()
+            return
+        }
         if (!isEnabled()) {
             dismiss()
             return
         }
-        if (GlobalState.currentRunState == RunState.STOP && !GlobalState.isSmartStopped) {
+        if (GlobalState.currentRunState == RunState.STOP) {
             show()
         } else {
             dismiss()

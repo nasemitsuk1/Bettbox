@@ -129,8 +129,8 @@ class BettboxService : Service(), BaseServiceInterface {
         val title: String
         val content: String
         if (isSuspended) {
-            title = getString(R.string.core_suspended)
-            content = getString(R.string.smart_auto_stop_service_running)
+            title = getString(R.string.smart_suspended_title)
+            content = getString(R.string.smart_suspended_content)
         } else {
             title = getString(R.string.core_connected)
             content = getString(R.string.service_running)

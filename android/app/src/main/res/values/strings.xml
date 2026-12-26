@@ -4,6 +4,9 @@
     <string name="service_running">Service is running</string>
     <string name="core_suspended">Suspended</string>
     <string name="smart_auto_stop_service_running">Auto-stop is running</string>
+    <string name="smart_suspended_title">Smart suspended</string>
+    <string name="smart_suspended_content">Paused on matched network, auto-resumes on leave</string>
+    <string name="smart_suspended_action_enable">Enable temporarily</string>
     <string name="fcm_disconnected_title">FCM disconnected</string>
     <string name="fcm_disconnected_content">Waiting to reconnect, tap to switch node</string>
     <string name="fcm_alert_channel_name">FCM Disconnect Alert</string>

@@ -4,6 +4,9 @@
     <string name="service_running">服务正在运行中</string>
     <string name="core_suspended">已挂起</string>
     <string name="smart_auto_stop_service_running">智能启停运行中</string>
+    <string name="smart_suspended_title">智能挂起中</string>
+    <string name="smart_suspended_content">已命中免代理网络，离开后自动恢复</string>
+    <string name="smart_suspended_action_enable">临时开启</string>
     <string name="fcm_disconnected_title">FCM 已断开</string>
     <string name="fcm_disconnected_content">等待重连中，点击打开切换节点</string>
     <string name="fcm_alert_channel_name">FCM 断连提醒</string>
