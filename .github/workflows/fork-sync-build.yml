@@ -1,16 +1,21 @@
 name: fork-sync-build
 
 on:
-  schedule:
-    # Daily check at 04:00 UTC (12:00 CST)
-    - cron: '0 4 * * *'
   workflow_dispatch:
     inputs:
-      force_build:
-        description: 'Force rebuild even if the release for the latest upstream tag already exists'
+      platform:
+        description: 'Target platform to build'
         required: false
-        type: boolean
-        default: false
+        type: choice
+        default: all
+        options:
+          - all
+          - android
+          - windows
+
+concurrency:
+  group: fork-sync-build
+  cancel-in-progress: false
 
 env:
   UPSTREAM_REPO: https://github.com/appshubcc/Bettbox.git
@@ -26,15 +31,13 @@ jobs:
     permissions:
       contents: read
     outputs:
-      should_build: ${{ steps.check.outputs.should_build }}
       upstream_tag: ${{ steps.check.outputs.upstream_tag }}
-      release_tag: ${{ steps.check.outputs.release_tag }}
+      matrix: ${{ steps.check.outputs.matrix }}
     steps:
       - name: Check latest upstream stable release tag
         id: check
         env:
-          GH_TOKEN: ${{ github.token }}
-          FORCE_BUILD: ${{ inputs.force_build }}
+          TARGET_PLATFORM: ${{ inputs.platform || 'all' }}
         run: |
           LATEST_TAG="$(git ls-remote --tags "${UPSTREAM_REPO}" 'refs/tags/v*' \
             | awk '{print $2}' \
@@ -48,42 +51,31 @@ jobs:
             exit 1
           fi
 
-          # Use "-cn" suffix so our releases do not trigger upstream build.yaml (which watches v*)
-          RELEASE_TAG="${LATEST_TAG}-cn"
           echo "upstream_tag=${LATEST_TAG}" >> "$GITHUB_OUTPUT"
-          echo "release_tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
-          echo "Latest upstream stable tag: ${LATEST_TAG} (target release: ${RELEASE_TAG})"
+          echo "Latest upstream stable tag: ${LATEST_TAG}"
 
-          if [ "${FORCE_BUILD}" = "true" ]; then
-            echo "Force build requested"
-            echo "should_build=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
-            echo "Release ${RELEASE_TAG} already exists; skipping build."
-            echo "should_build=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "New upstream release detected; triggering build."
-            echo "should_build=true" >> "$GITHUB_OUTPUT"
-          fi
+          case "${TARGET_PLATFORM}" in
+            android)
+              MATRIX='{"include":[{"platform":"android","os":"ubuntu-24.04","arch":"arm64"}]}'
+              ;;
+            windows)
+              MATRIX='{"include":[{"platform":"windows","os":"windows-2022","arch":"amd64"}]}'
+              ;;
+            *)
+              MATRIX='{"include":[{"platform":"android","os":"ubuntu-24.04","arch":"arm64"},{"platform":"windows","os":"windows-2022","arch":"amd64"}]}'
+              ;;
+          esac
+          echo "matrix=${MATRIX}" >> "$GITHUB_OUTPUT"
+          echo "Target platform: ${TARGET_PLATFORM}"
 
   build:
     needs: [sync]
-    if: ${{ needs.sync.outputs.should_build == 'true' }}
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - platform: android
-            os: ubuntu-24.04
-            arch: arm64
-          - platform: windows
-            os: windows-2022
-            arch: amd64
+      matrix: ${{ fromJSON(needs.sync.outputs.matrix) }}
 
     steps:
       - name: Checkout feature branch
@@ -279,6 +271,7 @@ jobs:
           path: ./dist/*
           archive: false
           overwrite: true
+          retention-days: 30
 
       - name: Upload Windows Installer Artifact
         if: matrix.platform == 'windows'
@@ -288,52 +281,4 @@ jobs:
           path: ./dist/*.exe
           archive: false
           overwrite: true
-
-  release:
-    needs: [sync, build]
-    if: ${{ needs.sync.outputs.should_build == 'true' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Download Artifacts
-        uses: actions/download-artifact@v8
-        with:
-          path: ./dist/
-          pattern: Bettbox-*
-          merge-multiple: true
-          skip-decompress: true
-
-      - name: Generate checksums
-        run: |
-          cd dist
-          find . -maxdepth 1 -type f -name 'Bettbox-*' -printf '%f\n' | sort | xargs -d '\n' sha256sum > sha256sums.txt
-
-      - name: Generate release notes
-        env:
-          UPSTREAM_TAG: ${{ needs.sync.outputs.upstream_tag }}
-          RELEASE_TAG: ${{ needs.sync.outputs.release_tag }}
-        run: |
-          cat > release.md <<EOF
-          ## Custom Fork Build (${RELEASE_TAG})
-
-          Synced with upstream [appshubcc/Bettbox ${UPSTREAM_TAG}](https://github.com/appshubcc/Bettbox/releases/tag/${UPSTREAM_TAG}) + \`${FEATURE_BRANCH}\` branch.
-
-          ### Changes
-          - Fixed \`checkYouTube()\` so \`INNERTUBE_CONTEXT_GL: "CN"\` is detected as blocked instead of breaking early
-          - Added \`Google\` region check (\`https://policies.google.com/terms?hl=en\`) to detect Google main-site CN geolocation
-          - Displayed \`CN\` status directly on dashboard media unlock cards for non-China platforms
-
-          ### Targets
-          - Android ARMv8a (\`arm64-v8a\`)
-          - Windows x64 (\`amd64\`, installer)
-          EOF
-
-      - name: Publish Release
-        uses: softprops/action-gh-release@v3.0.0
-        with:
-          tag_name: ${{ needs.sync.outputs.release_tag }}
-          name: Bettbox ${{ needs.sync.outputs.release_tag }}
-          files: ./dist/*
-          body_path: ./release.md
-          prerelease: false
+          retention-days: 30
